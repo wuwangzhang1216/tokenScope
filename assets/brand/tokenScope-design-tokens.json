@@ -1,0 +1,49 @@
+{
+  "$schema": "https://design-tokens.github.io/community-group/format/",
+  "brand": {
+    "color": {
+      "scope-ink": {
+        "$type": "color",
+        "$value": "#0B1220"
+      },
+      "signal-blue": {
+        "$type": "color",
+        "$value": "#315CFF"
+      },
+      "slate": {
+        "$type": "color",
+        "$value": "#596579"
+      },
+      "mist": {
+        "$type": "color",
+        "$value": "#E8ECF3"
+      },
+      "cloud": {
+        "$type": "color",
+        "$value": "#F7F9FC"
+      },
+      "white": {
+        "$type": "color",
+        "$value": "#FFFFFF"
+      }
+    },
+    "font": {
+      "family": {
+        "$type": "fontFamily",
+        "$value": "Inter, sans-serif"
+      },
+      "displayWeight": {
+        "$type": "fontWeight",
+        "$value": 600
+      },
+      "bodyWeight": {
+        "$type": "fontWeight",
+        "$value": 400
+      },
+      "uiWeight": {
+        "$type": "fontWeight",
+        "$value": 500
+      }
+    }
+  }
+}

@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024" width="1024" height="1024" role="img" aria-label="tokenScope">
+<title>tokenScope</title>
+<!-- macOS app icon.
+
+     FULL-BLEED, NO MASK. Apple's macOS 26 guidance is verbatim "Never include a
+     rounded rectangle or circle mask in your exports" — the system applies the
+     squircle, the specular highlight and the shadow itself. Verified: asking
+     NSWorkspace for this app's icon returns a correctly shaped, highlighted,
+     shadowed tile from this flat artwork.
+
+     NO GRADIENT. The brand kit forbids gradients and shadows on the mark, so the
+     field is flat Scope Ink. (An earlier version of this file used a graphite
+     gradient — that broke the rule.)
+
+     Composition is the kit's own REVERSE-ON-INK, measured from
+     digital/tokenScope-social-avatar-dark.png rather than invented:
+     ink 480/1024 = 46.9% of canvas, padding equal on all four sides.
+     Ring White, token Signal Blue — the sanctioned reverse variant. -->
+<rect width="1024" height="1024" fill="#0B1220"/>
+<g transform="translate(232.727 232.727) scale(4.363636)">
+  <path d="M64 18 A46 46 0 1 0 110 64" stroke="#FFFFFF" stroke-width="18" stroke-linecap="butt" fill="none"/>
+  <rect x="82" y="18" width="18" height="18" rx="1.5" fill="#315CFF"/>
+</g>
+</svg>
