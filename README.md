@@ -1,13 +1,24 @@
 <p align="center">
-  <img src="assets/brand/tokenScope-icon-reverse.svg" width="80" alt="tokenScope" />
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="assets/brand/tokenScope-icon-reverse.svg">
+    <img src="assets/brand/tokenScope-icon-primary.svg" width="80" alt="tokenScope" />
+  </picture>
 </p>
 
 <h1 align="center">tokenScope</h1>
 <p align="center"><em>See every token.</em></p>
 
+<p align="center">
+  <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-blue.svg" alt="MIT License"></a>
+  <img src="https://img.shields.io/badge/platform-macOS%2014%2B-lightgrey.svg" alt="macOS 14+">
+  <img src="https://img.shields.io/badge/swift-6-orange.svg" alt="Swift 6">
+</p>
+
 macOS 菜单栏应用：统计、监控并预测本地 AI 编码 agent（Claude Code / Codex / opencode）的 token 用量。毛玻璃风格。
 
-▶ **[观看 demo（64s）](demo/tokenScope-demo.mp4)** — demo 中所有数据均为虚构；应用本身只读取你本机的会话文件，无任何网络访问。
+![demo](demo/tokenScope-demo.gif)
+
+▶ 高清版：**[demo/tokenScope-demo.mp4](demo/tokenScope-demo.mp4)** — demo 中所有数据均为虚构；应用本身只读取你本机的会话文件，无任何网络访问。
 
 | 监控 | 统计 | 历史 |
 |---|---|---|
@@ -35,6 +46,14 @@ open build/TokenScope.app
 ## 品牌
 
 标志（开口圆环 + 一枚 token）、色板与 Inter 字体来自 tokenScope 品牌套件（`assets/brand/`）。Inter 按其自带许可打包（`Sources/TokenScope/Resources/INTER-LICENSE.txt`）。
+
+## 参与贡献
+
+欢迎 issue 与 PR——请先读 [CONTRIBUTING.md](CONTRIBUTING.md)（构建、验证工具、以及"本地优先、数字诚实"的底线）。
+
+## License
+
+[MIT](LICENSE)
 
 ## 实现要点（血泪坑）
 
