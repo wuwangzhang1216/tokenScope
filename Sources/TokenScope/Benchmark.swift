@@ -33,6 +33,10 @@ func runScanBenchmark() {
     let totalBytes = summaries.reduce(Int64(0)) { $0 + $1.fileSize }
     print(String(format: "扫描耗时 %.1fs，共 %.2f GB", elapsed, Double(totalBytes) / 1e9))
 
+    // Directory/DB-backed agents (not in scanRoots file walk).
+    summaries.append(contentsOf: OpenCodeSource.loadSummaries().values)
+    summaries.append(contentsOf: GrokSource.loadSummaries().values)
+
     for agent in AgentKind.allCases {
         let subset = summaries.filter { $0.agent == agent }
         let total = subset.reduce(0) { $0 + $1.totalTokens }

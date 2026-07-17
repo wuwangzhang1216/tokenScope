@@ -73,7 +73,8 @@ take() {
 echo "recording shot list -> $OUT"
 # pad 0: the item's rect is exact, and any margin catches the neighbouring
 # app's icon — which is precisely the operator's screen we must not ship.
-take menubar dark 0 14
+take menubar  dark 0  14
+take intro    dark 20 14
 take monitor  dark 20 24
 take density  dark 20 24
 take squad    dark 20 22

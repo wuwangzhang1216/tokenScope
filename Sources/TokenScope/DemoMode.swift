@@ -366,7 +366,8 @@ private func beats(for scene: DemoScene) -> [Beat] {
             .init(at: 1.0, note: "cursor -> 统计 tab") { cur.move(to: tabStats, over: 0.9) },
             .init(at: 2.2, note: "CLICK: push to stats") { cur.click(); Demo.post(Demo.setTab, PanelTab.stats) },
             .init(at: 4.2, note: "cursor -> second agent") { cur.move(to: secondCard, over: 0.9) },
-            .init(at: 5.4, note: "CLICK: accordion opens") { cur.click(); Demo.post(Demo.setStatsAgent, AgentKind.claudeCode) },
+            // Expand Grok when present so the new agent is visible on the stats plate.
+            .init(at: 5.4, note: "CLICK: accordion opens") { cur.click(); Demo.post(Demo.setStatsAgent, AgentKind.grok) },
             .init(at: 7.4, note: "cursor -> period") { cur.move(to: periodBtn, over: 0.9) },
             .init(at: 8.6, note: "CLICK: 30 days — chart + heatmap") { cur.click(); Demo.post(Demo.setStatsDays, 30) },
             .init(at: 10.6, note: "SCROLL to the heatmap") { Demo.post(Demo.scrollStats, "bottom") },

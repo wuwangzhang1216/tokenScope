@@ -42,6 +42,10 @@ enum DemoFixture {
               agent: .openCode, model: "gpt-5.6-luna"),
         .init(name: "quarry", title: "Batch the vector upserts and measure the win",
               agent: .claudeCode, model: "claude-opus-4-8"),
+        .init(name: "nova-shell", title: "Wire Grok Build sessions into the token dashboard",
+              agent: .grok, model: "grok-4.5"),
+        .init(name: "atlas-ops", title: "Refactor the deploy pipeline for multi-region rollouts",
+              agent: .grok, model: "grok-4.5"),
     ]
 
     /// A deterministic pseudo-random source: the tour must look identical on
@@ -157,6 +161,9 @@ enum DemoFixture {
                                 ctx: 41_000, window: 200_000, msgs: 12), burn: 9_000))
         out.append(task(summary(projects[8], id: "live-fern", at: now, tokens: 1_180_000,
                                 ctx: 88_000, window: 200_000, msgs: 23), burn: 17_000))
+        // Grok live task — shows the new agent in monitor / stats coverage.
+        out.append(task(summary(projects[10], id: "live-nova", at: now, tokens: 2_180_000,
+                                ctx: 142_000, window: 500_000, msgs: 38), burn: 29_000))
         return out
     }
 
@@ -172,6 +179,7 @@ enum DemoFixture {
         case "live-orbit":    return 63_000
         case "live-tidepool": return 9_000
         case "live-fern":     return 17_000
+        case "live-nova":     return 29_000
         default:              return 12_000
         }
     }
@@ -180,6 +188,7 @@ enum DemoFixture {
     /// One number, used by both, so the two can never contradict on screen again.
     static var totalBurnPerMinute: Int {
         ["live-fanout","live-sub-0","live-sub-1","live-sub-2",
-         "live-orbit","live-tidepool","live-fern"].reduce(0) { $0 + burnPerMinute(taskId: $1) }
+         "live-orbit","live-tidepool","live-fern","live-nova"]
+            .reduce(0) { $0 + burnPerMinute(taskId: $1) }
     }
 }

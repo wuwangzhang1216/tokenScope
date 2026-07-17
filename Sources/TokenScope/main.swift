@@ -19,6 +19,26 @@ if CommandLine.arguments.contains("--opencode-check") {
     exit(0)
 }
 
+// `TokenScope --grok-check` prints what the Grok session source yields.
+if CommandLine.arguments.contains("--grok-check") {
+    let summaries = GrokSource.loadSummaries()
+    print("Grok 会话数: \(summaries.count)")
+    let live = GrokSource.liveSessionIds()
+    if !live.isEmpty { print("运行中: \(live.sorted().joined(separator: ", "))") }
+    for s in summaries.values.sorted(by: { $0.totalTokens > $1.totalTokens }) {
+        let cost = Pricing.cost(of: s).map { $0.usd.usdAbbreviated } ?? "—"
+        print("  \(s.totalTokens.tokenAbbreviated)\t\(s.projectName)\t\(s.model ?? "?")\t\(s.title.prefix(40))\t消息 \(s.messageCount)\t成本 \(cost)\tctx \(s.contextTokens?.tokenAbbreviated ?? "—")")
+        if let usage = s.modelUsage {
+            for (m, t) in usage.sorted(by: { $0.key < $1.key }) {
+                print("    \(m): in \(t.input.tokenAbbreviated)  out \(t.output.tokenAbbreviated)  cache \(t.cacheRead.tokenAbbreviated)")
+            }
+        }
+        let convo = ConversationLoader.load(s)
+        print("    对话条目: \(convo.count)，首条: \(convo.first.map { "\($0.role): \($0.text.prefix(40))" } ?? "-")")
+    }
+    exit(0)
+}
+
 // `TokenScope --render <dir>` renders each panel tab to PNGs for UI verification.
 if let i = CommandLine.arguments.firstIndex(of: "--render"),
    CommandLine.arguments.count > i + 1 {

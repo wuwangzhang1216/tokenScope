@@ -59,6 +59,19 @@ enum Pricing {
         ("claude-3-5-haiku", .anthropic(input: 0.8, output: 4)),
         ("claude-3-haiku", .anthropic(input: 0.25, output: 1.25)),
 
+        // xAI Grok — docs.x.ai pricing (verified 2026-07-16).
+        // Matching is on the normalized id (dots → dashes), longest prefix wins.
+        // grok-4.5: $2 / $6 per 1M, cached input $0.50; 500k context.
+        ("grok-4-5", .openAI(input: 2, cachedInput: 0.5, output: 6)),
+        ("grok-4-3", .openAI(input: 1.25, cachedInput: 0.2, output: 2.5)),
+        ("grok-4-20", .openAI(input: 2, cachedInput: 0.5, output: 6)),
+        ("grok-4-1-fast", .openAI(input: 0.2, cachedInput: 0.05, output: 0.5)),
+        ("grok-4-1", .openAI(input: 0.2, cachedInput: 0.05, output: 0.5)),
+        ("grok-4", .openAI(input: 3, cachedInput: 0.75, output: 15)),
+        ("grok-3", .openAI(input: 3, cachedInput: 0.75, output: 15)),
+        ("grok-2", .openAI(input: 2, cachedInput: 0.5, output: 10)),
+        ("grok-", .openAI(input: 2, cachedInput: 0.5, output: 6)), // family fallback
+
         // OpenAI — see OpenAIPricing.swift (generated from research pass).
     ] + OpenAIPricing.table
 

@@ -147,12 +147,14 @@ extension AgentKind {
     /// Claude coral #D97757; Codex periwinkle #7791F7 (mid stop of the official
     /// icon gradient; light mode uses the gradient's deep stop #3128F5 for
     /// contrast); opencode is officially monochrome — off-white #F1ECEC on
-    /// dark, ink #211E1E on light (its own dark/light logo assets).
+    /// dark, ink #211E1E on light (its own dark/light logo assets); Grok is
+    /// monochrome black/white (xAI identity).
     var color: Color {
         switch self {
         case .claudeCode: return Color(light: .rgb(0xC75A33), dark: .rgb(0xD97757))
         case .codex: return Color(light: .rgb(0x3128F5), dark: .rgb(0x7791F7))
         case .openCode: return Color(light: .rgb(0x211E1E), dark: .rgb(0xF1ECEC))
+        case .grok: return Color(light: .rgb(0x050505), dark: .rgb(0xFCFCFC))
         }
     }
 
@@ -163,6 +165,7 @@ extension AgentKind {
         case .claudeCode: return Color(light: .rgb(0xB04E28), dark: .rgb(0xE2906F))
         case .codex: return Color(light: .rgb(0x3128F5), dark: .rgb(0x93A8F9))
         case .openCode: return Color(light: .rgb(0x211E1E), dark: .rgb(0xF1ECEC))
+        case .grok: return Color(light: .rgb(0x050505), dark: .rgb(0xFCFCFC))
         }
     }
 }
@@ -345,7 +348,7 @@ struct MicroHeader: View {
 
 /// App-icon-style badge reproducing each brand's OFFICIAL icon treatment:
 /// ivory starburst on Claude coral; gradient blossom on Codex near-black;
-/// white pixel-"o" with counter shade on opencode ink.
+/// white pixel-"o" with counter shade on opencode ink; white star on Grok black.
 struct AgentBadge: View {
     let agent: AgentKind
     var size: CGFloat = 26
@@ -362,6 +365,7 @@ struct AgentBadge: View {
         case .claudeCode: return Brand.claudeCoral
         case .codex: return Brand.codexTile
         case .openCode: return Brand.opencodeTile
+        case .grok: return Brand.grokTile
         }
     }
 
@@ -382,6 +386,11 @@ struct AgentBadge: View {
                 OpenCodeMarkShape().fill(.white, style: FillStyle(eoFill: true))
             }
             .padding(size * 0.06)
+        case .grok:
+            // Official mark fills most of the 512² icon field; light padding only.
+            GrokMarkShape()
+                .fill(Brand.grokMark)
+                .padding(size * 0.08)
         }
     }
 }

@@ -4,10 +4,12 @@ import SwiftUI
 // the Shape structs; regenerate with scripts (svg_to_swift.py) if the brands
 // update their marks.
 //
-// Sources (fetched 2026-07-15):
+// Sources (fetched 2026-07-15 / Grok 2026-07-16):
 // - Claude starburst: https://claude.ai/favicon.svg (viewBox 0 0 248 248)
 // - OpenAI blossom:   https://openai.com favicon/inline logo (viewBox 0 0 41 41)
 // - opencode "o":     github.com/sst/opencode packages/ui favicon-v3.svg (512)
+// - Grok mark:        https://grok.com/images/favicon.svg (viewBox 0 0 512 512)
+//                     local copy: assets/brand/grok-favicon.svg
 //
 // Official colors:
 // - Claude coral "Crail" #D97757 (favicon fill, app-icon field, anthropic.com CTA)
@@ -15,6 +17,7 @@ import SwiftUI
 //   (pixel-sampled from icon-codex-dark-color.png inside ChatGPT.app)
 // - opencode: white mark + #5A5858 counter shade on #131010; dark-theme
 //   identity off-white #F1ECEC, light-theme #211E1E (mark is monochrome)
+// - Grok: tile #050505, mark #FCFCFC (from grok.com favicon.svg)
 
 enum Brand {
     static let claudeCoral = Color(light: .rgb(0xD97757), dark: .rgb(0xD97757))
@@ -30,6 +33,8 @@ enum Brand {
     )
     static let opencodeTile = Color(nsColor: .rgb(0x131010))
     static let opencodeShade = Color(nsColor: .rgb(0x5A5858))
+    static let grokTile = Color(nsColor: .rgb(0x050505))
+    static let grokMark = Color(nsColor: .rgb(0xFCFCFC))
 }
 
 /// The bare official mark in a single tint (for chips, filter rows, legends).
@@ -45,6 +50,8 @@ struct BrandGlyph: View {
             OpenAILogoShape().fill(tint)
         case .openCode:
             OpenCodeMarkShape().fill(tint, style: FillStyle(eoFill: true))
+        case .grok:
+            GrokMarkShape().fill(tint)
         }
     }
 }
@@ -397,6 +404,48 @@ struct OpenCodeMarkShape: Shape {
         p.addLine(to: pt(0.3750, 0.6875))
         p.addLine(to: pt(0.6250, 0.6875))
         p.addLine(to: pt(0.6250, 0.3125))
+        p.closeSubpath()
+        return p
+    }
+}
+
+/// Official Grok mark from https://grok.com/images/favicon.svg (viewBox 0 0 512 512).
+/// Two filled subpaths (#FCFCFC on #050505 tile in the source icon).
+struct GrokMarkShape: Shape {
+    func path(in rect: CGRect) -> Path {
+        var p = Path()
+        let w = rect.width, h = rect.height
+        let x0 = rect.minX, y0 = rect.minY
+        func pt(_ x: CGFloat, _ y: CGFloat) -> CGPoint {
+            CGPoint(x: x0 + x * w, y: y0 + y * h)
+        }
+        // Subpath 1
+        p.move(to: pt(0.411102, 0.610857))
+        p.addLine(to: pt(0.670830, 0.410904))
+        p.addCurve(to: pt(0.707828, 0.420150), control1: pt(0.683562, 0.401102), control2: pt(0.701762, 0.404926))
+        p.addCurve(to: pt(0.661963, 0.663209), control1: pt(0.739762, 0.500451), control2: pt(0.725496, 0.596953))
+        p.addCurve(to: pt(0.429234, 0.710904), control1: pt(0.598432, 0.729467), control2: pt(0.510033, 0.743998))
+        p.addLine(to: pt(0.340971, 0.753521))
+        p.addCurve(to: pt(0.717361, 0.721193), control1: pt(0.467566, 0.843766), control2: pt(0.621297, 0.821447))
+        p.addCurve(to: pt(0.795094, 0.435725), control1: pt(0.793561, 0.641727), control2: pt(0.817160, 0.533406))
+        p.addLine(to: pt(0.795293, 0.435934))
+        p.addCurve(to: pt(0.884824, 0.117788), control1: pt(0.763295, 0.292434), control2: pt(0.803160, 0.235076))
+        p.addCurve(to: pt(0.890625, 0.109375), control1: pt(0.886758, 0.115006), control2: pt(0.888691, 0.112226))
+        p.addLine(to: pt(0.783160, 0.221449))
+        p.addLine(to: pt(0.783160, 0.221102))
+        p.addLine(to: pt(0.411035, 0.610926))
+        p.closeSubpath()
+        // Subpath 2
+        p.move(to: pt(0.357504, 0.659455))
+        p.addCurve(to: pt(0.359836, 0.348053), control1: pt(0.266639, 0.568934), control2: pt(0.282305, 0.428842))
+        p.addCurve(to: pt(0.593098, 0.299734), control1: pt(0.417168, 0.288262), control2: pt(0.511100, 0.263859))
+        p.addLine(to: pt(0.681162, 0.257324))
+        p.addCurve(to: pt(0.621631, 0.223465), control1: pt(0.665297, 0.245365), control2: pt(0.644963, 0.232504))
+        p.addCurve(to: pt(0.304170, 0.290070), control1: pt(0.516166, 0.178204), control2: pt(0.389902, 0.200730))
+        p.addCurve(to: pt(0.240305, 0.621146), control1: pt(0.221705, 0.376072), control2: pt(0.195773, 0.508309))
+        p.addCurve(to: pt(0.164107, 0.825342), control1: pt(0.273572, 0.705480), control2: pt(0.219039, 0.765133))
+        p.addCurve(to: pt(0.109375, 0.890625), control1: pt(0.144641, 0.846686), control2: pt(0.125108, 0.868029))
+        p.addLine(to: pt(0.357436, 0.659525))
         p.closeSubpath()
         return p
     }

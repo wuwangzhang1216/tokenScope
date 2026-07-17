@@ -20,6 +20,8 @@ enum ConversationLoader {
         case .codex: return loadCodex(path: summary.filePath)
         case .openCode:
             return coalesceTools(OpenCodeSource.loadConversation(sessionID: summary.sessionId))
+        case .grok:
+            return coalesceTools(GrokSource.loadConversation(sessionID: summary.sessionId))
         }
     }
 

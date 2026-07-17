@@ -57,10 +57,14 @@ final class UsageStore {
             reloadCodexIndex()
             fullScan()
             refreshOpenCode(force: true)
+            refreshGrok(force: true)
             refreshActiveSessions()
             publish(scanning: false)
 
-            watcher = FSWatcher(paths: Self.scanRoots.map(\.root) + [OpenCodeSource.rootDir]) { [weak self] dirs in
+            watcher = FSWatcher(
+                paths: Self.scanRoots.map(\.root)
+                    + [OpenCodeSource.rootDir, GrokSource.sessionsRoot, GrokSource.rootDir + "/logs"]
+            ) { [weak self] dirs in
                 self?.queue.async { self?.handleFSEvents(dirs: dirs) }
             }
 
@@ -124,8 +128,9 @@ final class UsageStore {
         switch agent {
         case .claudeCode: return ClaudeSessionParser(filePath: path)
         case .codex, .openCode: return CodexSessionParser(filePath: path)
-        // .openCode never reaches here — it is DB-backed, not file-backed —
-        // but the switch must stay total.
+        // .openCode / .grok never reach here — they are directory/DB-backed,
+        // not single-file parsers — but the switch must stay total.
+        case .grok: return CodexSessionParser(filePath: path)
         }
     }
 
@@ -143,6 +148,22 @@ final class UsageStore {
         guard force || sig != opencodeSignature else { return false }
         opencodeSignature = sig
         opencodeSummaries = OpenCodeSource.loadSummaries()
+        return true
+    }
+
+    // MARK: - Grok (~/.grok/sessions, directory-backed)
+
+    private var grokSummaries: [String: SessionSummary] = [:]
+    private var grokSignature = ""
+
+    /// Reloads Grok sessions when summaries/updates or the unified log changed.
+    @discardableResult
+    private func refreshGrok(force: Bool = false) -> Bool {
+        guard GrokSource.sessionsExist else { return false }
+        let sig = GrokSource.changeSignature()
+        guard force || sig != grokSignature else { return false }
+        grokSignature = sig
+        grokSummaries = GrokSource.loadSummaries()
         return true
     }
 
@@ -244,10 +265,11 @@ final class UsageStore {
         let now = Date()
 
         // Re-check for newly started Claude processes every ~10s,
-        // opencode DB changes every ~10s, Codex thread names every ~60s.
+        // opencode DB / Grok sessions every ~10s, Codex thread names every ~60s.
         if tickCount % 5 == 0 {
             refreshActiveSessions()
             if refreshOpenCode() { changed = true }
+            if refreshGrok() { changed = true }
         }
         if tickCount % 30 == 0 { reloadCodexIndex() }
         let liveIds: Set<String> = liveClaudeSessionIds()
@@ -319,7 +341,14 @@ final class UsageStore {
         if dirs.contains(where: { $0.hasPrefix(OpenCodeSource.rootDir) }), refreshOpenCode() {
             changed = true
         }
-        for dir in Set(dirs) where !dir.hasPrefix(OpenCodeSource.rootDir) {
+        if dirs.contains(where: {
+            $0.hasPrefix(GrokSource.sessionsRoot) || $0.hasPrefix(GrokSource.rootDir + "/logs")
+        }), refreshGrok() {
+            changed = true
+        }
+        for dir in Set(dirs)
+        where !dir.hasPrefix(OpenCodeSource.rootDir)
+            && !dir.hasPrefix(GrokSource.rootDir) {
             // Evict tracked files that vanished from this directory
             // (Codex archiving MOVES rollouts out of sessions/).
             let dirPrefix = dir.hasSuffix("/") ? dir : dir + "/"
@@ -414,6 +443,18 @@ final class UsageStore {
         for (path, s) in opencodeSummaries {
             merged[path] = s
             if let last = s.lastTimestamp, now.timeIntervalSince(last) < Self.activeWindow {
+                activePaths.insert(path)
+            }
+        }
+
+        // Grok sessions are directory-backed; live PIDs from active_sessions.json
+        // win over the mtime window when available.
+        let liveGrok = GrokSource.liveSessionIds()
+        for (path, s) in grokSummaries {
+            merged[path] = s
+            if liveGrok.contains(s.sessionId)
+                || (s.lastTimestamp.map { now.timeIntervalSince($0) < Self.activeWindow } ?? false)
+                || now.timeIntervalSince(s.fileMtime) < Self.activeWindow {
                 activePaths.insert(path)
             }
         }

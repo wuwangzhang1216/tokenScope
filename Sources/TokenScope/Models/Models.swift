@@ -4,6 +4,7 @@ enum AgentKind: String, Codable, CaseIterable, Identifiable {
     case claudeCode = "claude"
     case codex = "codex"
     case openCode = "opencode"
+    case grok = "grok"
 
     var id: String { rawValue }
 
@@ -12,6 +13,7 @@ enum AgentKind: String, Codable, CaseIterable, Identifiable {
         case .claudeCode: return "Claude Code"
         case .codex: return "Codex"
         case .openCode: return "opencode"
+        case .grok: return "Grok"
         }
     }
 }
