@@ -58,6 +58,7 @@ final class DemoCursor: ObservableObject {
 }
 
 struct DemoCursorOverlay: View {
+    static let lightFilm = ProcessInfo.processInfo.environment["TS_APPEARANCE"] == "light"
     @ObservedObject private var c = DemoCursor.shared
     @State private var ripple: CGFloat = 0
     @State private var rippleAt = CGPoint.zero
@@ -65,17 +66,18 @@ struct DemoCursorOverlay: View {
     var body: some View {
         ZStack {
             Circle()
-                .stroke(Color.white.opacity(Double(1 - ripple) * 0.65), lineWidth: 2)
+                .stroke((Self.lightFilm ? Color.black : Color.white).opacity(Double(1 - ripple) * 0.6), lineWidth: 2)
                 .frame(width: 14, height: 14)
                 .scaleEffect(0.6 + ripple * 2.6)
                 .position(rippleAt)
                 .opacity(ripple > 0 && ripple < 1 ? 1 : 0)
-            // the arrow: dark glyph in a white halo, readable on any surface
+            // the arrow, inverted per appearance so it reads on both films:
+            // white-on-dark for the ink field, black-on-light for the cloud one
             Image(systemName: "cursorarrow")
                 .font(.system(size: 19, weight: .semibold))
-                .foregroundStyle(.white)
-                .shadow(color: .black.opacity(0.9), radius: 1.2)
-                .shadow(color: .black.opacity(0.5), radius: 3)
+                .foregroundStyle(Self.lightFilm ? Color.black : Color.white)
+                .shadow(color: Self.lightFilm ? .white.opacity(0.95) : .black.opacity(0.9), radius: 1.2)
+                .shadow(color: Self.lightFilm ? .white.opacity(0.6) : .black.opacity(0.5), radius: 3)
                 .position(x: c.pos.x + 6, y: c.pos.y + 9)
         }
         .opacity(c.visible ? 1 : 0)
