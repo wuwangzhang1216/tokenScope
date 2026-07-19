@@ -1,5 +1,7 @@
 # Contributing to tokenScope
 
+**English** · [简体中文](CONTRIBUTING.zh-CN.md)
+
 Thanks for your interest! tokenScope is a small, focused macOS app — the bar
 for contributions is "keeps it fast, local, and honest about numbers".
 
@@ -24,7 +26,7 @@ swift build -c release
 
 If you touched parsing, state which fixture or real-world schema case you
 tested against (Codex fork/resume carry-over and Claude sub-agent files are
-the two classic traps — see README "实现要点").
+the two classic traps — see the README's "Implementation notes" section).
 
 ## Ground rules
 
