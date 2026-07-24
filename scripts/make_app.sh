@@ -29,7 +29,9 @@ ARCHS=$(lipo -archs "$APP/Contents/MacOS/TokenScope")
 # invisible to screenshots. Copy it, then assert it landed.
 mkdir -p "$APP/Contents/Resources"
 cp -R "$PRODUCTS/TokenScope_TokenScope.bundle" "$APP/Contents/Resources/"
-test -f "$APP/Contents/Resources/TokenScope_TokenScope.bundle/Inter-variable.ttf" \
+RESOURCE_BUNDLE="$APP/Contents/Resources/TokenScope_TokenScope.bundle"
+test -f "$RESOURCE_BUNDLE/Inter-variable.ttf" \
+    || test -f "$RESOURCE_BUNDLE/Contents/Resources/Inter-variable.ttf" \
     || { echo "error: Inter did not make it into the bundle" >&2; exit 1; }
 
 # App icon. assets/appicon.svg is full-bleed with NO mask: Apple's current

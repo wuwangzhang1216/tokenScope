@@ -73,13 +73,12 @@ final class AppState: ObservableObject {
     /// them is silent. Nothing was wrong with the animations; nothing was firing.
     init(demo: Void, live: Bool = true) {
         let now = Date()
-        sessions = DemoFixture.sessions(now: now)
+        sessions = DemoFixture.sessions(now: DemoFixture.historyReferenceDate(relativeTo: now))
         activeTasks = DemoFixture.activeTasks(now: now)
         daily = Self.computeDaily(from: sessions)
-        // The fabricated history can fall just across midnight depending on the
-        // machine's timezone. Live fixture tasks are always "now", so include
-        // them explicitly and never let launch screenshots show 0 beside a
-        // non-zero burn rate.
+        // Finished fixture sessions are anchored before the current day. Live
+        // tasks are always “now”, so the launch total stays deterministic while
+        // the burn-rate freshness checks still behave like the real product.
         todayTokens = Self.todayTotal(sessions)
             + activeTasks.reduce(0) { $0 + $1.summary.totalTokens }
         // TS_DEMO_WARP=<seconds>: pretend this take began that many seconds into
