@@ -167,7 +167,7 @@ final class ClaudeSessionParser {
         let cacheCreation = total.cacheWrite5m + total.cacheWrite1h
         let project = cwd.map { URL(fileURLWithPath: $0).lastPathComponent }
             ?? Self.projectName(fromSlugDirectory: filePath)
-        let title = summaryTitle ?? firstUserText ?? "(无标题会话)"
+        let title = summaryTitle ?? firstUserText ?? ""
         return SessionSummary(
             agent: .claudeCode,
             sessionId: sessionId,

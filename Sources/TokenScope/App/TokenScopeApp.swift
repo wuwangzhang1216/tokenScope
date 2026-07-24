@@ -4,11 +4,15 @@ import AppKit
 struct TokenScopeApp: App {
     @NSApplicationDelegateAdaptor(AppDelegate.self) private var appDelegate
     @StateObject private var state = AppState()
+    @StateObject private var preferences = AppPreferences()
 
     var body: some Scene {
         MenuBarExtra {
             RootView()
                 .environmentObject(state)
+                .environment(\.appLanguage, preferences.language)
+                .environment(\.locale, preferences.language.locale)
+                .preferredColorScheme(preferences.appearance.colorScheme)
         } label: {
             // The menu bar IS the first screen: today's total always,
             // live burn rate appended while anything is running.
@@ -23,6 +27,14 @@ struct TokenScopeApp: App {
             }
         }
         .menuBarExtraStyle(.window)
+
+        Settings {
+            TokenScopeSettingsView()
+                .environmentObject(preferences)
+                .environment(\.appLanguage, preferences.language)
+                .environment(\.locale, preferences.language.locale)
+                .preferredColorScheme(preferences.appearance.colorScheme)
+        }
     }
 
     /// Rendered once: ImageRenderer is not free and the mark never changes.

@@ -6,6 +6,7 @@ import SwiftUI
 struct SessionDetailView: View {
     let session: SessionSummary
     let onClose: () -> Void
+    @Environment(\.appLanguage) private var language
     @State private var messages: [ChatMessage] = []
     @State private var loading = true
 
@@ -24,12 +25,8 @@ struct SessionDetailView: View {
                 .padding(12)
             }
         }
-        .background {
-            // The one sanctioned second glass layer: covers the list behind
-            // it so the drill-in reads as its own surface, same material as
-            // the panel itself.
-            VisualEffectBackground(material: .hudWindow).ignoresSafeArea()
-        }
+        .foregroundStyle(Theme.textPrimary)
+        .background(Surface.canvas)
         .task {
             let s = session
             let result = await Task.detached(priority: .userInitiated) {
@@ -48,16 +45,16 @@ struct SessionDetailView: View {
                 HStack(spacing: 3) {
                     Image(systemName: "chevron.left")
                         .font(.system(size: 10, weight: .semibold))
-                    Text("历史")
+                    Text(language.text("conversation.back"))
                         .font(.system(size: 11))
                 }
-                .foregroundStyle(.secondary)
+                .foregroundStyle(Theme.textSecondary)
                 .padding(.vertical, 6)
                 .padding(.trailing, 6)
                 .contentShape(Rectangle())
             }
             .buttonStyle(.plain)
-            .accessibilityLabel("返回历史列表")
+            .accessibilityLabel(language.text("conversation.back.a11y"))
 
             Spacer()
             Text(session.projectName)
@@ -74,25 +71,23 @@ struct SessionDetailView: View {
     private var analysisCard: some View {
         GlassCard(tint: session.agent.color) {
             VStack(alignment: .leading, spacing: 10) {
-                if !session.title.isEmpty {
-                    Text(session.title)
-                        .font(.system(size: 11.5, weight: .medium))
-                        .foregroundStyle(.primary)
-                        .lineLimit(2)
-                }
+                Text(session.displayTitle(in: language))
+                    .font(.system(size: 11.5, weight: .medium))
+                    .foregroundStyle(Theme.textPrimary)
+                    .lineLimit(2)
 
                 HStack(alignment: .lastTextBaseline, spacing: 14) {
                     VStack(alignment: .leading, spacing: 2) {
-                        MetricLabel("总 tokens")
+                        MetricLabel(language.text("metric.total_tokens"))
                         MetricNumber(value: session.totalTokens, size: 24)
                     }
                     Spacer()
                     if let c = Pricing.cost(of: session), c.usd > 0 {
-                        stat("成本 ≈", c.usd.usdAbbreviated)
+                        stat(language.text("conversation.cost"), c.usd.usdAbbreviated)
                     }
-                    stat("消息", "\(session.messageCount)")
+                    stat(language.text("conversation.messages"), "\(session.messageCount)")
                     if let d = session.duration {
-                        stat("时长", d.compactDuration)
+                        stat(language.text("conversation.duration"), d.compactDuration)
                     }
                 }
 
@@ -101,7 +96,7 @@ struct SessionDetailView: View {
                 if let m = session.model {
                     Text(m)
                         .font(.system(size: 9, design: .monospaced))
-                        .foregroundStyle(.tertiary)
+                        .foregroundStyle(Theme.textTertiary)
                         .lineLimit(1)
                 }
             }
@@ -112,7 +107,7 @@ struct SessionDetailView: View {
         VStack(alignment: .leading, spacing: 2) {
             MetricLabel(label)
             Text(value)
-                .font(.system(size: 13, weight: .semibold, design: .rounded))
+                .font(.system(size: 13, weight: .semibold, design: .default))
                 .monospacedDigit()
         }
     }
@@ -124,16 +119,24 @@ struct SessionDetailView: View {
         if loading {
             HStack(spacing: 6) {
                 ProgressView().controlSize(.small)
-                Text("读取会话…")
+                Text(language.text("conversation.loading"))
                     .font(.system(size: 10))
-                    .foregroundStyle(.tertiary)
+                    .foregroundStyle(Theme.textTertiary)
             }
             .frame(maxWidth: .infinity, alignment: .center)
             .padding(.vertical, 32)
         } else if messages.isEmpty {
-            EmptyState(icon: "text.bubble", title: "没有可显示的对话内容")
+            EmptyState(
+                icon: "text.bubble",
+                title: language.text("conversation.empty")
+            )
         } else {
-            MicroHeader("对话 · \(messages.count) 条")
+            MicroHeader(
+                language.format(
+                    "conversation.count",
+                    language.messageCount(messages.count)
+                )
+            )
                 .padding(.top, 4)
             LazyVStack(alignment: .leading, spacing: 6) {
                 ForEach(Array(messages.enumerated()), id: \.element.id) { i, m in
@@ -160,9 +163,9 @@ struct SessionDetailView: View {
         HStack(spacing: 6) {
             Rectangle().fill(Surface.hairline).frame(height: 0.5)
             Text(Self.timeFormatter.string(from: date))
-                .font(.system(size: 8, design: .rounded))
+                .font(.system(size: 8, design: .default))
                 .monospacedDigit()
-                .foregroundStyle(.tertiary)
+                .foregroundStyle(Theme.textTertiary)
                 .fixedSize()
             Rectangle().fill(Surface.hairline).frame(height: 0.5)
         }
@@ -177,13 +180,14 @@ struct SessionDetailView: View {
 /// session cost 200M (usually: cache reads).
 struct CompositionBar: View {
     let session: SessionSummary
+    @Environment(\.appLanguage) private var language
 
     private var parts: [(label: String, value: Int, opacity: Double)] {
         [
-            ("输出", session.outputTokens, 1.0),
-            ("输入", session.inputTokens, 0.55),
-            ("缓存写", session.cacheCreationTokens, 0.32),
-            ("缓存读", session.cacheReadTokens, 0.16),
+            (language.text("tokens.output"), session.outputTokens, 1.0),
+            (language.text("tokens.input"), session.inputTokens, 0.55),
+            (language.text("tokens.cache_write"), session.cacheCreationTokens, 0.32),
+            (language.text("tokens.cache_read"), session.cacheReadTokens, 0.16),
         ].filter { $0.1 > 0 }
     }
 
@@ -210,9 +214,9 @@ struct CompositionBar: View {
                                 .fill(session.agent.color.opacity(p.opacity))
                                 .frame(width: 5, height: 5)
                             Text("\(p.label) \(p.value.tokenAbbreviated)")
-                                .font(.system(size: 8.5, design: .rounded))
+                                .font(.system(size: 8.5, design: .default))
                                 .monospacedDigit()
-                                .foregroundStyle(.secondary)
+                                .foregroundStyle(Theme.textSecondary)
                         }
                     }
                     Spacer(minLength: 0)
@@ -240,7 +244,7 @@ struct MessageBubble: View {
                     .font(.system(size: 9, design: .monospaced))
                     .lineLimit(1)
             }
-            .foregroundStyle(.tertiary)
+            .foregroundStyle(Theme.textTertiary)
             .padding(.leading, 10)
 
         case .user:

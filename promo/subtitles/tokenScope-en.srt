@@ -1,0 +1,35 @@
+1
+00:00:00,000 --> 00:00:03,900
+See every token. Local observability for AI coding agents.
+
+2
+00:00:04,000 --> 00:00:09,900
+Know what is running now: cumulative tokens, recent pace, trends, and context where available.
+
+3
+00:00:10,000 --> 00:00:15,900
+Choose System, Light, or Dark. English is the default, with Simplified Chinese available in Settings.
+
+4
+00:00:16,000 --> 00:00:21,900
+Estimate where work may land from recent local sessions. P50 and P90 are estimates, not guarantees.
+
+5
+00:00:22,000 --> 00:00:26,900
+Keep Codex parent tasks and subagents together without hiding individual token flow.
+
+6
+00:00:27,000 --> 00:00:32,900
+Compare seven- or thirty-day usage by agent and model. Costs are API-equivalent estimates, not bills.
+
+7
+00:00:33,000 --> 00:00:37,900
+Search local history by project or session title.
+
+8
+00:00:38,000 --> 00:00:41,900
+No proxy, API keys, account, telemetry, cloud sync, or runtime network requests.
+
+9
+00:00:42,000 --> 00:00:44,900
+Download tokenScope on GitHub. Open source under MIT.

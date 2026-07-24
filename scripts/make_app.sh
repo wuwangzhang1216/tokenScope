@@ -1,15 +1,26 @@
 #!/bin/bash
-# Builds TokenScope in release mode and assembles TokenScope.app.
+# Builds a Universal TokenScope binary and assembles TokenScope.app.
 set -euo pipefail
 cd "$(dirname "$0")/.."
 
-swift build -c release
+VERSION=${TOKENSCOPE_VERSION:-1.1.0}
+BUILD_NUMBER=${TOKENSCOPE_BUILD_NUMBER:-2}
+SWIFT_BUILD_ROOT=${TOKENSCOPE_SWIFT_BUILD_ROOT:-build/swiftpm}
+SIGN_IDENTITY=${TOKENSCOPE_SIGN_IDENTITY:--}
+
+swift build -c release --arch arm64 --arch x86_64 \
+    --scratch-path "$SWIFT_BUILD_ROOT"
 
 APP=build/TokenScope.app
 rm -rf "$APP"
 mkdir -p "$APP/Contents/MacOS"
 
-cp .build/release/TokenScope "$APP/Contents/MacOS/TokenScope"
+PRODUCTS="$SWIFT_BUILD_ROOT/apple/Products/Release"
+cp "$PRODUCTS/TokenScope" "$APP/Contents/MacOS/TokenScope"
+
+ARCHS=$(lipo -archs "$APP/Contents/MacOS/TokenScope")
+[[ "$ARCHS" == *arm64* && "$ARCHS" == *x86_64* ]] \
+    || { echo "error: expected a Universal binary, got: $ARCHS" >&2; exit 1; }
 
 # SwiftPM emits resources as a SEPARATE bundle next to the binary, and Bundle.module
 # resolves it via Bundle.main.resourceURL — so it must be copied into the .app or
@@ -17,7 +28,7 @@ cp .build/release/TokenScope "$APP/Contents/MacOS/TokenScope"
 # render harness runs from .build/release and DOES find it, so this failure is
 # invisible to screenshots. Copy it, then assert it landed.
 mkdir -p "$APP/Contents/Resources"
-cp -R .build/release/TokenScope_TokenScope.bundle "$APP/Contents/Resources/"
+cp -R "$PRODUCTS/TokenScope_TokenScope.bundle" "$APP/Contents/Resources/"
 test -f "$APP/Contents/Resources/TokenScope_TokenScope.bundle/Inter-variable.ttf" \
     || { echo "error: Inter did not make it into the bundle" >&2; exit 1; }
 
@@ -38,10 +49,11 @@ if command -v rsvg-convert >/dev/null 2>&1; then
     iconutil -c icns "$ICONSET" -o "$APP/Contents/Resources/AppIcon.icns"
     rm -rf "$(dirname "$ICONSET")"
 else
-    echo "warning: rsvg-convert missing — shipping without an app icon" >&2
+    echo "error: rsvg-convert is required to build the app icon" >&2
+    exit 1
 fi
 
-cat > "$APP/Contents/Info.plist" <<'PLIST'
+cat > "$APP/Contents/Info.plist" <<PLIST
 <?xml version="1.0" encoding="UTF-8"?>
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
 <plist version="1.0">
@@ -49,11 +61,17 @@ cat > "$APP/Contents/Info.plist" <<'PLIST'
     <key>CFBundleName</key><string>TokenScope</string>
     <key>CFBundleDisplayName</key><string>TokenScope</string>
     <key>CFBundleIdentifier</key><string>local.tokenscope</string>
-    <key>CFBundleVersion</key><string>1.0</string>
-    <key>CFBundleShortVersionString</key><string>1.0</string>
+    <key>CFBundleVersion</key><string>$BUILD_NUMBER</string>
+    <key>CFBundleShortVersionString</key><string>$VERSION</string>
     <key>CFBundleExecutable</key><string>TokenScope</string>
     <key>CFBundleIconFile</key><string>AppIcon</string>
     <key>CFBundlePackageType</key><string>APPL</string>
+    <key>CFBundleDevelopmentRegion</key><string>en</string>
+    <key>CFBundleLocalizations</key>
+    <array>
+        <string>en</string>
+        <string>zh-Hans</string>
+    </array>
     <key>LSMinimumSystemVersion</key><string>14.0</string>
     <key>LSUIElement</key><true/>
     <key>NSHighResolutionCapable</key><true/>
@@ -61,5 +79,19 @@ cat > "$APP/Contents/Info.plist" <<'PLIST'
 </plist>
 PLIST
 
-codesign --force --sign - "$APP"
+plutil -lint "$APP/Contents/Info.plist" >/dev/null
+if [ "$SIGN_IDENTITY" = "-" ]; then
+    codesign --force --sign - "$APP"
+    SIGNING_LABEL="ad-hoc"
+else
+    security find-identity -v -p codesigning | grep -F "$SIGN_IDENTITY" >/dev/null \
+        || { echo "error: signing identity not found: $SIGN_IDENTITY" >&2; exit 1; }
+    codesign --force --options runtime --timestamp --sign "$SIGN_IDENTITY" "$APP"
+    SIGNING_LABEL="$SIGN_IDENTITY"
+fi
+codesign --verify --deep --strict --verbose=2 "$APP"
+
 echo "Built $APP"
+echo "Version: $VERSION ($BUILD_NUMBER)"
+echo "Architectures: $ARCHS"
+echo "Signing: $SIGNING_LABEL"

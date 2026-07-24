@@ -112,7 +112,7 @@ enum GrokSource {
         let sessionIdResolved = (info?["id"] as? String) ?? sessionId
         let title = (obj["generated_title"] as? String)
             ?? (obj["session_summary"] as? String)
-            ?? "(无标题会话)"
+            ?? ""
         let model = obj["current_model_id"] as? String
         let firstTs = ISO8601.parse(obj["created_at"] as? String)
         let lastTs = ISO8601.parse(obj["last_active_at"] as? String)

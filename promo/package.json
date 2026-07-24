@@ -1,0 +1,26 @@
+{
+  "name": "tokenscope-promo",
+  "private": true,
+  "version": "1.1.0",
+  "description": "Reproducible Remotion launch film for tokenScope",
+  "type": "module",
+  "packageManager": "npm@11.12.1",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "audio": "node scripts/generate-soundtrack.mjs",
+    "stage": "node scripts/stage-assets.mjs",
+    "prepare-assets": "npm run audio && npm run stage",
+    "preview": "npm run prepare-assets && remotion studio src/index.jsx --public-dir public",
+    "still": "npm run prepare-assets && remotion still src/index.jsx TokenScopeLaunch ../demo/tokenScope-promo-poster.png --frame 2580 --public-dir public",
+    "render": "npm run prepare-assets && remotion render src/index.jsx TokenScopeLaunch ../demo/tokenScope-promo.mp4 --codec h264 --crf 14 --audio-codec aac --color-space bt709 --pixel-format yuv420p --public-dir public",
+    "derivatives": "node scripts/generate-derivatives.mjs"
+  },
+  "dependencies": {
+    "@remotion/cli": "4.0.491",
+    "react": "19.2.7",
+    "react-dom": "19.2.7",
+    "remotion": "4.0.491"
+  }
+}

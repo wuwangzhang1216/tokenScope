@@ -3,6 +3,7 @@ import Charts
 
 struct StatsTab: View {
     @EnvironmentObject private var state: AppState
+    @Environment(\.appLanguage) private var language
     // TS_STATS_DAYS lets --render verification capture the 30-day view.
     @State private var days = ProcessInfo.processInfo.environment["TS_STATS_DAYS"].flatMap(Int.init) ?? 7
     /// The agent whose card is expanded; nil follows the top-ranked agent.
@@ -76,18 +77,18 @@ struct StatsTab: View {
 
     private var periodLabel: String {
         switch days {
-        case 1: return "今天"
-        case 30: return "30 天"
-        default: return "7 天"
+        case 1: return language.text("period.today")
+        case 30: return language.text("period.30_days")
+        default: return language.text("period.7_days")
         }
     }
 
     private var periodMenu: some View {
         Menu {
-            Picker("时间范围", selection: $days) {
-                Text("今天").tag(1)
-                Text("7 天").tag(7)
-                Text("30 天").tag(30)
+            Picker(language.text("stats.period.title"), selection: $days) {
+                Text(language.text("period.today")).tag(1)
+                Text(language.text("period.7_days")).tag(7)
+                Text(language.text("period.30_days")).tag(30)
             }
             .pickerStyle(.inline)
         } label: {
@@ -145,6 +146,8 @@ struct StatsTab: View {
 /// Expanded (default = top-ranked): big totals, per-model breakdown, and the
 /// agent's daily trend. Tapping a collapsed card expands it.
 struct AgentCard: View {
+    @Environment(\.appLanguage) private var language
+
     let entry: (agent: AgentKind, total: Int, output: Int, sessions: Int)
     let delta: Double?
     let costUSD: Double?
@@ -175,7 +178,6 @@ struct AgentCard: View {
                 }
             }
         }
-        .opacity(entry.total == 0 && !expanded ? 0.55 : 1)
         .contentShape(Rectangle())
         .onTapGesture(perform: onTap)
         .accessibilityElement(children: .combine)
@@ -194,17 +196,17 @@ struct AgentCard: View {
             }
             Spacer()
             Text(entry.total.tokenAbbreviated)
-                .font(.system(size: 14, weight: .semibold, design: .rounded))
+                .font(.system(size: 14, weight: .semibold, design: .default))
                 .monospacedDigit()
             if let costUSD, costUSD > 0 {
                 Text("≈ \(costUSD.usdAbbreviated)")
-                    .font(.system(size: 9, design: .rounded))
+                    .font(.system(size: 9, design: .default))
                     .monospacedDigit()
-                    .foregroundStyle(.tertiary)
+                    .foregroundStyle(Theme.textTertiary)
             }
             Image(systemName: "chevron.down")
                 .font(.system(size: 9, weight: .semibold))
-                .foregroundStyle(.tertiary)
+                .foregroundStyle(Theme.textTertiary)
         }
     }
 
@@ -215,27 +217,27 @@ struct AgentCard: View {
                 DeltaBadge(fraction: delta, tint: agent.lineColor)
             }
             Spacer()
-            Text("\(entry.sessions) 个会话")
-                .font(.system(size: 10, design: .rounded))
+            Text(language.sessionCount(entry.sessions))
+                .font(.system(size: 10, design: .default))
                 .monospacedDigit()
-                .foregroundStyle(.tertiary)
+                .foregroundStyle(Theme.textTertiary)
         }
     }
 
     private var metricsRow: some View {
         HStack(alignment: .bottom, spacing: 16) {
             VStack(alignment: .leading, spacing: 2) {
-                MetricLabel("总 tokens")
+                MetricLabel(language.text("metric.total_tokens"))
                 MetricNumber(value: entry.total, size: 28)
                 if let costUSD, costUSD > 0 {
-                    Text("≈ \(costUSD.usdAbbreviated) API 折算")
-                        .font(.system(size: 10, design: .rounded))
+                    Text(language.format("stats.api_equivalent", costUSD.usdAbbreviated))
+                        .font(.system(size: 10, design: .default))
                         .monospacedDigit()
-                        .foregroundStyle(.tertiary)
+                        .foregroundStyle(Theme.textTertiary)
                 }
             }
             VStack(alignment: .leading, spacing: 2) {
-                MetricLabel("输出")
+                MetricLabel(language.text("metric.output"))
                 MetricNumber(value: entry.output, size: 16)
             }
             Spacer()
@@ -245,10 +247,10 @@ struct AgentCard: View {
     private var modelBreakdown: some View {
         VStack(alignment: .leading, spacing: 6) {
             HStack {
-                MicroHeader("按模型")
-                Text("成本按官方 API 价格折算")
+                MicroHeader(language.text("stats.by_model"))
+                Text(language.text("stats.api_note"))
                     .font(.system(size: 8.5))
-                    .foregroundStyle(.quaternary)
+                    .foregroundStyle(Theme.textTertiary)
             }
             let maxTokens = max(models.map(\.tokens).max() ?? 1, 1)
             ForEach(models.prefix(6)) { m in
@@ -265,13 +267,13 @@ struct AgentCard: View {
                     .lineLimit(1)
                 Spacer()
                 Text(stat.tokens.tokenAbbreviated)
-                    .font(.system(size: 10, weight: .medium, design: .rounded))
+                    .font(.system(size: 10, weight: .medium, design: .default))
                     .monospacedDigit()
-                    .foregroundStyle(.secondary)
+                    .foregroundStyle(Theme.textSecondary)
                 Text(stat.costUSD.map { "≈ \($0.usdAbbreviated)" } ?? "—")
-                    .font(.system(size: 10, weight: .medium, design: .rounded))
+                    .font(.system(size: 10, weight: .medium, design: .default))
                     .monospacedDigit()
-                    .foregroundStyle(.tertiary)
+                    .foregroundStyle(Theme.textTertiary)
                     .frame(minWidth: 52, alignment: .trailing)
             }
             GeometryReader { geo in
@@ -292,6 +294,8 @@ struct AgentCard: View {
 /// saturation, history at 45%. Hovering reveals the exact value in the
 /// row header instead of a floating tooltip.
 struct DailyAgentChart: View {
+    @Environment(\.appLanguage) private var language
+
     let agent: AgentKind
     let data: [DailyUsage]
     let window: Int
@@ -304,11 +308,11 @@ struct DailyAgentChart: View {
                     .frame(width: 8, height: 8)
                 Text(agent.displayName)
                     .font(.system(size: 9, weight: .medium))
-                    .foregroundStyle(.secondary)
+                    .foregroundStyle(Theme.textSecondary)
                 Spacer()
                 if let h = hovered {
-                    Text("\(h.day.formatted(.dateTime.month(.defaultDigits).day())) · \(h.totalTokens.tokenAbbreviated)")
-                        .font(.system(size: 9, weight: .medium, design: .rounded))
+                    Text("\(shortDate(h.day)) · \(h.totalTokens.tokenAbbreviated)")
+                        .font(.system(size: 9, weight: .medium, design: .default))
                         .monospacedDigit()
                         .foregroundStyle(agent.lineColor)
                         .transition(.opacity)
@@ -321,8 +325,8 @@ struct DailyAgentChart: View {
     private var chart: some View {
         Chart(data) { d in
             BarMark(
-                x: .value("日期", d.day, unit: .day),
-                y: .value("tokens", d.totalTokens),
+                x: .value(language.text("chart.date"), d.day, unit: .day),
+                y: .value(language.text("metric.total_tokens"), d.totalTokens),
                 width: .ratio(0.6)
             )
             .foregroundStyle(barStyle(for: d))
@@ -333,9 +337,9 @@ struct DailyAgentChart: View {
             AxisMarks(values: .stride(by: .day, count: max(1, window / 7))) { value in
                 AxisValueLabel(centered: true) {
                     if let day = value.as(Date.self) {
-                        Text(day.formatted(.dateTime.month(.defaultDigits).day()))
+                        Text(shortDate(day))
                             .font(.system(size: 8))
-                            .foregroundStyle(Color.secondary.opacity(0.7))
+                            .foregroundStyle(Theme.textSecondary.opacity(0.7))
                     }
                 }
             }
@@ -364,6 +368,15 @@ struct DailyAgentChart: View {
         .frame(height: 64)
     }
 
+    private func shortDate(_ date: Date) -> String {
+        date.formatted(
+            .dateTime
+                .month(.defaultDigits)
+                .day()
+                .locale(language.locale)
+        )
+    }
+
     private func barStyle(for d: DailyUsage) -> Color {
         let isToday = Calendar.current.isDateInToday(d.day)
         let isHovered = hovered?.day == d.day
@@ -379,6 +392,8 @@ struct DailyAgentChart: View {
 /// each cell tinted by that day's dominant agent, 4 intensity steps by
 /// total volume. Reads "which weeks belonged to which agent" at a glance.
 struct UsageHeatmap: View {
+    @Environment(\.appLanguage) private var language
+
     let daily: [DailyUsage]
     @State private var hovered: HeatDay?
 
@@ -427,10 +442,10 @@ struct UsageHeatmap: View {
         let maxTotal = max(rows.flatMap { $0 }.compactMap { $0?.total }.max() ?? 1, 1)
         VStack(alignment: .leading, spacing: 8) {
             HStack {
-                MicroHeader("30 天热力")
+                MicroHeader(language.text("stats.heatmap"))
                 if let h = hovered {
-                    Text("\(h.id.formatted(.dateTime.month(.defaultDigits).day())) · \(h.total.tokenAbbreviated)\(h.dominant.map { " · \($0.displayName)" } ?? "")")
-                        .font(.system(size: 9, weight: .medium, design: .rounded))
+                    Text("\(shortDate(h.id)) · \(h.total.tokenAbbreviated)\(h.dominant.map { " · \($0.displayName)" } ?? "")")
+                        .font(.system(size: 9, weight: .medium, design: .default))
                         .monospacedDigit()
                         .foregroundStyle(h.dominant?.lineColor ?? .secondary)
                         .transition(.opacity)
@@ -438,10 +453,14 @@ struct UsageHeatmap: View {
             }
 
             HStack(spacing: 4) {
-                ForEach(["一", "二", "三", "四", "五", "六", "日"], id: \.self) { d in
-                    Text(d)
+                ForEach(
+                    ["weekday.mon", "weekday.tue", "weekday.wed", "weekday.thu",
+                     "weekday.fri", "weekday.sat", "weekday.sun"],
+                    id: \.self
+                ) { key in
+                    Text(language.text(key))
                         .font(.system(size: 8))
-                        .foregroundStyle(.secondary)
+                        .foregroundStyle(Theme.textSecondary)
                         .frame(maxWidth: .infinity)
                 }
             }
@@ -461,16 +480,16 @@ struct UsageHeatmap: View {
 
             // Legend mirrors the real cell rendering: zero well + 4 steps.
             HStack(spacing: 4) {
-                Text("少").font(.system(size: 8)).foregroundStyle(.tertiary)
+                Text(language.text("stats.less")).font(.system(size: 8)).foregroundStyle(Theme.textTertiary)
                 RoundedRectangle(cornerRadius: 2, style: .continuous)
                     .fill(Surface.inset)
                     .frame(width: 14, height: 8)
                 ForEach(Self.steps, id: \.self) { level in
                     RoundedRectangle(cornerRadius: 2, style: .continuous)
-                        .fill(Color.primary.opacity(level))
+                        .fill(Theme.textPrimary.opacity(level))
                         .frame(width: 14, height: 8)
                 }
-                Text("多").font(.system(size: 8)).foregroundStyle(.tertiary)
+                Text(language.text("stats.more")).font(.system(size: 8)).foregroundStyle(Theme.textTertiary)
                 Spacer()
             }
             .accessibilityHidden(true)
@@ -488,7 +507,7 @@ struct UsageHeatmap: View {
                 .overlay {
                     if Calendar.current.isDateInToday(day.id) {
                         RoundedRectangle(cornerRadius: 4, style: .continuous)
-                            .strokeBorder(Color.primary.opacity(0.4), lineWidth: 1)
+                            .strokeBorder(Theme.textPrimary.opacity(0.4), lineWidth: 1)
                     }
                 }
                 .onHover { inside in
@@ -497,7 +516,16 @@ struct UsageHeatmap: View {
                 // Click = hover for keyboard/tap access to the value.
                 .onTapGesture { hovered = day }
                 .accessibilityElement()
-                .accessibilityLabel("\(day.id.formatted(.dateTime.month().day())),\(day.total.tokenAbbreviated) tokens\(day.dominant.map { ",主要来自 \($0.displayName)" } ?? "")")
+                .accessibilityLabel(
+                    language.format(
+                        "heatmap.a11y",
+                        shortDate(day.id),
+                        day.total.tokenAbbreviated,
+                        day.dominant.map {
+                            language.format("heatmap.dominant", $0.displayName)
+                        } ?? ""
+                    )
+                )
         } else {
             Color.clear
         }
@@ -511,5 +539,14 @@ struct UsageHeatmap: View {
         if f > 0.25 { return Self.steps[2] }
         if f > 0.08 { return Self.steps[1] }
         return Self.steps[0]
+    }
+
+    private func shortDate(_ date: Date) -> String {
+        date.formatted(
+            .dateTime
+                .month(.defaultDigits)
+                .day()
+                .locale(language.locale)
+        )
     }
 }

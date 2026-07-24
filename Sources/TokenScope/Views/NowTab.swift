@@ -3,6 +3,7 @@ import Charts
 
 struct NowTab: View {
     @EnvironmentObject private var state: AppState
+    @Environment(\.appLanguage) private var language
     var onShowStats: (() -> Void)?
     /// Groups the user drilled into (by group id), overriding the density mode.
     @State private var expanded: Set<String> = []
@@ -116,26 +117,38 @@ struct NowTab: View {
             sortMenu
             Spacer()
             HStack(spacing: 2) {
-                densityButton(value: true, icon: "list.bullet", label: "概览")
-                densityButton(value: false, icon: "rectangle.grid.1x2", label: "详情")
+                densityButton(
+                    value: true,
+                    icon: "list.bullet",
+                    label: language.text("monitor.overview")
+                )
+                densityButton(
+                    value: false,
+                    icon: "rectangle.grid.1x2",
+                    label: language.text("monitor.details")
+                )
             }
             .padding(2)
             .frame(height: Metrics.control)
-            .background(Surface.inset, in: Capsule())
+            .background(Surface.inset, in: RoundedRectangle(cornerRadius: 8, style: .continuous))
+            .overlay {
+                RoundedRectangle(cornerRadius: 8, style: .continuous)
+                    .strokeBorder(Surface.hairline, lineWidth: 0.5)
+            }
         }
         .padding(.bottom, 2)
     }
 
     private var sortMenu: some View {
         Menu {
-            Picker("排序方式", selection: $sortRaw) {
+            Picker(language.text("monitor.sort.title"), selection: $sortRaw) {
                 ForEach(MonitorSort.allCases, id: \.self) { m in
-                    Label(m.label, systemImage: m.icon).tag(m.rawValue)
+                    Label(m.label(in: language), systemImage: m.icon).tag(m.rawValue)
                 }
             }
             .pickerStyle(.inline)
         } label: {
-            MenuCapsule(icon: "arrow.up.arrow.down", value: sort.label)
+            MenuCapsule(icon: "arrow.up.arrow.down", value: sort.label(in: language))
         }
         .menuStyle(.button)
         .buttonStyle(.plain)
@@ -152,11 +165,16 @@ struct NowTab: View {
                 Image(systemName: icon).font(.system(size: 9))
                 Text(label).font(.system(size: 10.5, weight: selected ? .semibold : .regular))
             }
-            .foregroundStyle(selected ? AnyShapeStyle(.primary) : AnyShapeStyle(.secondary))
+            .foregroundStyle(selected ? AnyShapeStyle(Theme.textPrimary) : AnyShapeStyle(Theme.textSecondary))
             .padding(.horizontal, 9)
             .padding(.vertical, 3.5)
-            .background { if selected { Capsule().fill(Surface.raised) } }
-            .contentShape(Capsule())
+            .background {
+                if selected {
+                    RoundedRectangle(cornerRadius: 6, style: .continuous)
+                        .fill(Surface.raised)
+                }
+            }
+            .contentShape(RoundedRectangle(cornerRadius: 6, style: .continuous))
         }
         .buttonStyle(.plain)
         .accessibilityAddTraits(selected ? [.isSelected] : [])
@@ -181,7 +199,7 @@ struct NowTab: View {
             if overview {
                 Button { toggle(group.id) } label: { card }
                     .buttonStyle(.plain)
-                    .accessibilityHint("收起为摘要行")
+                    .accessibilityHint(language.text("monitor.hint.collapse"))
                     .staggeredAppear(index: index)
             } else {
                 card.staggeredAppear(index: index)
@@ -195,7 +213,7 @@ struct NowTab: View {
                 }
             }
             .buttonStyle(.plain)
-            .accessibilityHint("展开为完整卡片")
+            .accessibilityHint(language.text("monitor.hint.expand"))
             .staggeredAppear(index: index)
         }
     }
@@ -218,9 +236,12 @@ struct NowTab: View {
     private var emptyState: some View {
         EmptyState(
             icon: "moon.zzz",
-            title: "没有正在运行的 agent",
-            subtitle: "启动 Claude Code 或 Codex 后,这里会实时显示消耗与预测",
-            actionLabel: "今日已消耗 \(state.todayTokens.tokenAbbreviated) tokens · 查看统计 →",
+            title: language.text("monitor.empty.title"),
+            subtitle: language.text("monitor.empty.subtitle"),
+            actionLabel: language.format(
+                "monitor.empty.action",
+                state.todayTokens.tokenAbbreviated
+            ),
             action: onShowStats
         )
         .padding(.top, 40)
@@ -240,12 +261,12 @@ extension ActiveTask {
 enum MonitorSort: String, CaseIterable {
     case recent, tokens, burn, context
 
-    var label: String {
+    func label(in language: AppLanguage) -> String {
         switch self {
-        case .recent: return "最近"
-        case .tokens: return "消耗"
-        case .burn: return "速率"
-        case .context: return "上下文"
+        case .recent: return language.text("monitor.sort.recent")
+        case .tokens: return language.text("monitor.sort.tokens")
+        case .burn: return language.text("monitor.sort.rate")
+        case .context: return language.text("monitor.sort.context")
         }
     }
 
@@ -283,6 +304,7 @@ struct TaskGroup: Identifiable {
 /// One card for a whole fan-out: task shown once, aggregate consumption on top,
 /// one row per agent (母 coordinator + 子 subagents) below.
 struct SquadCard: View {
+    @Environment(\.appLanguage) private var language
     let group: TaskGroup
 
     private var agent: AgentKind { group.members.first?.summary.agent ?? .codex }
@@ -302,7 +324,7 @@ struct SquadCard: View {
                 if !lead.title.isEmpty {
                     Text(lead.title)
                         .font(.system(size: 11))
-                        .foregroundStyle(.secondary)
+                        .foregroundStyle(Theme.textSecondary)
                         .lineLimit(2)
                 }
                 aggregateRow
@@ -325,7 +347,7 @@ struct SquadCard: View {
             if anyLive {
                 PingDot(color: agent.lineColor)
             } else {
-                Circle().fill(.tertiary).frame(width: 6, height: 6)
+                Circle().fill(Theme.textTertiary).frame(width: 6, height: 6)
             }
             Text(lead.projectName)
                 .font(.system(size: 13, weight: .semibold))
@@ -347,11 +369,11 @@ struct SquadCard: View {
             }
             HStack(spacing: 3) {
                 Image(systemName: "person.2.fill").font(.system(size: 9))
-                Text("\(group.members.count) agent")
-                    .font(.system(size: 11, weight: .medium, design: .rounded))
+                Text(language.agentCount(group.members.count))
+                    .font(.system(size: 11, weight: .medium, design: .default))
                     .monospacedDigit()
             }
-            .foregroundStyle(.secondary)
+            .foregroundStyle(Theme.textSecondary)
         }
     }
 
@@ -368,17 +390,20 @@ struct SquadCard: View {
                                           startPoint: .leading, endPoint: .trailing))
                     .frame(width: max(3, x(totalTokens)))
                     .animation(Motion.value, value: totalTokens)
-                Rectangle().fill(.primary.opacity(0.6)).frame(width: 1.5)
+                Rectangle().fill(Theme.textPrimary.opacity(0.6)).frame(width: 1.5)
                     .offset(x: max(0, x(aggP50) - 0.75))
             }
         }
         .frame(height: 6)
-        .accessibilityLabel("编队预计最终 \(aggP50.tokenAbbreviated)")
+        .accessibilityLabel(
+            language.format("squad.a11y.estimate", aggP50.tokenAbbreviated)
+        )
     }
 }
 
 /// One agent inside a squad: role marker, id, tokens, burn, mini sparkline.
 struct SquadMemberRow: View {
+    @Environment(\.appLanguage) private var language
     let task: ActiveTask
     /// 1-based index among subagents, for the fallback label.
     let index: Int
@@ -388,40 +413,42 @@ struct SquadMemberRow: View {
     private var isParent: Bool { !s.isSubagent }
 
     private var label: String {
-        if isParent { return "母 · 协调" }
-        if let role = s.agentRole, !role.isEmpty { return "子 · \(role)" }
-        return "子 agent \(index)"
+        if isParent { return language.text("squad.parent") }
+        if let role = s.agentRole, !role.isEmpty {
+            return language.format(
+                "squad.subagent.role",
+                language.agentRole(role)
+            )
+        }
+        return language.format("squad.subagent.number", index)
     }
 
     var body: some View {
         HStack(spacing: 8) {
             if task.isIdle {
-                Circle().fill(.tertiary).frame(width: 6, height: 6)
+                Circle().fill(Theme.textTertiary).frame(width: 6, height: 6)
             } else {
                 Circle().fill(agent.lineColor).frame(width: 6, height: 6)
             }
             HStack(spacing: 4) {
                 Image(systemName: isParent ? "crown.fill" : "arrow.turn.down.right")
                     .font(.system(size: isParent ? 9 : 10))
-                    .foregroundStyle(isParent ? AnyShapeStyle(agent.lineColor) : AnyShapeStyle(.tertiary))
+                    .foregroundStyle(isParent ? AnyShapeStyle(agent.lineColor) : AnyShapeStyle(Theme.textTertiary))
                 Text(label)
                     .font(.system(size: 11, weight: isParent ? .semibold : .regular))
                     .lineLimit(1)
+                    .minimumScaleFactor(0.82)
             }
-            .frame(width: 88, alignment: .leading)
-            Text(String(s.sessionId.suffix(10)))
-                .font(.system(size: 9, design: .monospaced))
-                .foregroundStyle(.quaternary)
-                .lineLimit(1)
+            .frame(width: 112, alignment: .leading)
             Spacer()
             Text(s.totalTokens.tokenAbbreviated)
-                .font(.system(size: 11, weight: .medium, design: .rounded))
+                .font(.system(size: 11, weight: .medium, design: .default))
                 .monospacedDigit()
-                .foregroundStyle(.secondary)
+                .foregroundStyle(Theme.textSecondary)
             Text(task.burnRate.map { "\(Int($0).tokenAbbreviated)/m" } ?? "")
-                .font(.system(size: 9, design: .rounded))
+                .font(.system(size: 9, design: .default))
                 .monospacedDigit()
-                .foregroundStyle(.tertiary)
+                .foregroundStyle(Theme.textTertiary)
                 .frame(width: 58, alignment: .trailing)
             if task.curve.count >= 3 {
                 Sparkline(curve: task.curve, agent: agent, live: !task.isIdle)
@@ -431,7 +458,9 @@ struct SquadMemberRow: View {
             }
         }
         .accessibilityElement(children: .combine)
-        .accessibilityLabel("\(label),已消耗 \(s.totalTokens.tokenAbbreviated)")
+        .accessibilityLabel(
+            language.format("tokens.used", label, s.totalTokens.tokenAbbreviated)
+        )
     }
 }
 
@@ -440,6 +469,7 @@ struct SquadMemberRow: View {
 /// Overview row for a single task (running or idle): one line with project,
 /// context %, tokens, burn. Tapping expands it to the full card.
 struct CompactTaskRow: View {
+    @Environment(\.appLanguage) private var language
     let task: ActiveTask
     private var s: SessionSummary { task.summary }
     private var agent: AgentKind { s.agent }
@@ -447,7 +477,7 @@ struct CompactTaskRow: View {
     var body: some View {
         HStack(spacing: 9) {
             Circle()
-                .fill(task.isIdle ? AnyShapeStyle(.tertiary) : AnyShapeStyle(agent.lineColor))
+                .fill(task.isIdle ? AnyShapeStyle(Theme.textTertiary) : AnyShapeStyle(agent.lineColor))
                 .frame(width: 6, height: 6)
             Text(s.projectName)
                 .font(.system(size: 12.5, weight: .medium))
@@ -457,38 +487,45 @@ struct CompactTaskRow: View {
                 MiniContextRing(fraction: min(1.0, Double(ctx) / Double(w)))
             }
             Text(s.totalTokens.tokenAbbreviated)
-                .font(.system(size: 12, weight: .semibold, design: .rounded))
+                .font(.system(size: 12, weight: .semibold, design: .default))
                 .monospacedDigit()
-                .foregroundStyle(.secondary)
+                .foregroundStyle(Theme.textSecondary)
             if let r = task.burnRate, r > 0 {
                 Text("\(Int(r).tokenAbbreviated)/m")
-                    .font(.system(size: 9, design: .rounded))
+                    .font(.system(size: 9, design: .default))
                     .monospacedDigit()
                     .foregroundStyle(agent.lineColor)
                     .frame(width: 58, alignment: .trailing)
             }
             Image(systemName: "chevron.right")
                 .font(.system(size: 8, weight: .semibold))
-                .foregroundStyle(.tertiary)
+                .foregroundStyle(Theme.textTertiary)
         }
         .padding(.horizontal, 12)
         .padding(.vertical, 8)
-        .background(Surface.inset, in: RoundedRectangle(cornerRadius: 10, style: .continuous))
+        .background(Surface.card, in: RoundedRectangle(cornerRadius: 10, style: .continuous))
         .overlay {
             RoundedRectangle(cornerRadius: 10, style: .continuous)
                 .strokeBorder(Surface.hairline, lineWidth: 0.5)
         }
-        .opacity(task.isIdle ? 0.55 : 1)
         .contentShape(Rectangle())
         .hoverHighlight()
         .accessibilityElement(children: .combine)
-        .accessibilityLabel("\(s.projectName),\(task.isIdle ? "空闲" : "运行中"),已消耗 \(s.totalTokens.tokenAbbreviated)")
+        .accessibilityLabel(
+            language.format(
+                "task.a11y.summary",
+                s.projectName,
+                language.text(task.isIdle ? "status.idle" : "status.running"),
+                s.totalTokens.tokenAbbreviated
+            )
+        )
     }
 }
 
 /// Overview row for a whole Codex fan-out: project, N-agent badge, aggregate
 /// tokens and burn. Tapping expands it to the full squad card.
 struct CompactSquadRow: View {
+    @Environment(\.appLanguage) private var language
     let group: TaskGroup
 
     private var agent: AgentKind { group.members.first?.summary.agent ?? .codex }
@@ -512,7 +549,7 @@ struct CompactSquadRow: View {
     var body: some View {
         HStack(spacing: 9) {
             Circle()
-                .fill(anyLive ? AnyShapeStyle(agent.lineColor) : AnyShapeStyle(.tertiary))
+                .fill(anyLive ? AnyShapeStyle(agent.lineColor) : AnyShapeStyle(Theme.textTertiary))
                 .frame(width: 6, height: 6)
             Text(lead.projectName)
                 .font(.system(size: 12.5, weight: .medium))
@@ -520,7 +557,7 @@ struct CompactSquadRow: View {
             HStack(spacing: 2) {
                 Image(systemName: "person.2.fill").font(.system(size: 7))
                 Text("\(group.members.count)")
-                    .font(.system(size: 8, weight: .semibold, design: .rounded)).monospacedDigit()
+                    .font(.system(size: 8, weight: .semibold, design: .default)).monospacedDigit()
             }
             .foregroundStyle(agent.lineColor)
             .padding(.horizontal, 4)
@@ -530,34 +567,43 @@ struct CompactSquadRow: View {
             Spacer(minLength: 8)
             if let f = maxContextFraction {
                 MiniContextRing(fraction: f)
-                    .accessibilityLabel("编队最高上下文 \(Int(f * 100))%")
+                    .accessibilityLabel(
+                        language.format("squad.a11y.max_context", Int(f * 100))
+                    )
             }
             Text(totalTokens.tokenAbbreviated)
-                .font(.system(size: 12, weight: .semibold, design: .rounded))
+                .font(.system(size: 12, weight: .semibold, design: .default))
                 .monospacedDigit()
-                .foregroundStyle(.secondary)
+                .foregroundStyle(Theme.textSecondary)
             if totalBurn > 0 {
                 Text("\(Int(totalBurn).tokenAbbreviated)/m")
-                    .font(.system(size: 9, design: .rounded))
+                    .font(.system(size: 9, design: .default))
                     .monospacedDigit()
                     .foregroundStyle(agent.lineColor)
                     .frame(width: 58, alignment: .trailing)
             }
             Image(systemName: "chevron.right")
                 .font(.system(size: 8, weight: .semibold))
-                .foregroundStyle(.tertiary)
+                .foregroundStyle(Theme.textTertiary)
         }
         .padding(.horizontal, 12)
         .padding(.vertical, 8)
-        .background(Surface.inset, in: RoundedRectangle(cornerRadius: 10, style: .continuous))
+        .background(Surface.card, in: RoundedRectangle(cornerRadius: 10, style: .continuous))
         .overlay {
             RoundedRectangle(cornerRadius: 10, style: .continuous)
-                .strokeBorder(agent.color.opacity(0.25), lineWidth: 0.5)
+                .strokeBorder(Surface.hairline, lineWidth: 0.5)
         }
         .contentShape(Rectangle())
         .hoverHighlight()
         .accessibilityElement(children: .combine)
-        .accessibilityLabel("\(lead.projectName),编队 \(group.members.count) 个 agent,共消耗 \(totalTokens.tokenAbbreviated)")
+        .accessibilityLabel(
+            language.format(
+                "squad.a11y.summary",
+                lead.projectName,
+                group.members.count,
+                totalTokens.tokenAbbreviated
+            )
+        )
     }
 }
 
@@ -566,6 +612,7 @@ struct CompactSquadRow: View {
 /// "It finished" moment: agent-colored check, final cost, prediction verdict.
 struct CompletionCard: View {
     @EnvironmentObject private var state: AppState
+    @Environment(\.appLanguage) private var language
     let notice: CompletionNotice
 
     var body: some View {
@@ -574,18 +621,28 @@ struct CompletionCard: View {
                 .font(.system(size: 14))
                 .foregroundStyle(notice.summary.agent.lineColor)
             VStack(alignment: .leading, spacing: 1) {
-                Text("\(notice.summary.projectName) 完成")
+                Text(
+                    language.format(
+                        "status.finished",
+                        notice.summary.projectName
+                    )
+                )
                     .font(.system(size: 12, weight: .medium))
                     .lineLimit(1)
                 HStack(spacing: 4) {
                     Text(notice.summary.totalTokens.tokenAbbreviated + " tokens")
                     if let u = notice.underP50 {
-                        Text("· 低于预测 \(Int(u * 100))%")
+                        Text(
+                            language.format(
+                                "status.below_prediction",
+                                Int(u * 100)
+                            )
+                        )
                     }
                 }
-                .font(.system(size: 10, design: .rounded))
+                .font(.system(size: 10, design: .default))
                 .monospacedDigit()
-                .foregroundStyle(.secondary)
+                .foregroundStyle(Theme.textSecondary)
             }
             Spacer()
         }
@@ -594,7 +651,7 @@ struct CompletionCard: View {
         .background(Surface.card, in: RoundedRectangle(cornerRadius: 12, style: .continuous))
         .overlay {
             RoundedRectangle(cornerRadius: 12, style: .continuous)
-                .strokeBorder(notice.summary.agent.color.opacity(0.3), lineWidth: 1)
+                .strokeBorder(Surface.hairline, lineWidth: 0.5)
         }
         .task {
             // A cancelled sleep (tab switch, scroll-out) must not dismiss —
@@ -608,6 +665,7 @@ struct CompletionCard: View {
 // MARK: - Active task card
 
 struct ActiveTaskCard: View {
+    @Environment(\.appLanguage) private var language
     let task: ActiveTask
 
     private var s: SessionSummary { task.summary }
@@ -624,7 +682,7 @@ struct ActiveTaskCard: View {
                 if !s.title.isEmpty {
                     Text(s.title)
                         .font(.system(size: 11))
-                        .foregroundStyle(.secondary)
+                        .foregroundStyle(Theme.textSecondary)
                         .lineLimit(2)
                 }
                 metricsRow
@@ -643,7 +701,7 @@ struct ActiveTaskCard: View {
     private var headerRow: some View {
         HStack(spacing: 6) {
             if task.isIdle {
-                Circle().fill(.tertiary).frame(width: 6, height: 6)
+                Circle().fill(Theme.textTertiary).frame(width: 6, height: 6)
                     .accessibilityHidden(true)
             } else {
                 PingDot(color: agent.lineColor, phase: pingPhase)
@@ -657,15 +715,17 @@ struct ActiveTaskCard: View {
             // so the metrics row keeps room for the headline number.
             if let d = s.duration {
                 Text(d.compactDuration)
-                    .font(.system(size: 10, design: .rounded))
+                    .font(.system(size: 10, design: .default))
                     .monospacedDigit()
-                    .foregroundStyle(.tertiary)
+                    .foregroundStyle(Theme.textTertiary)
             }
             AgentChip(agent: agent)
         }
         // Running/idle is otherwise graphics-only — say it out loud.
         .accessibilityElement(children: .combine)
-        .accessibilityValue(task.isIdle ? "空闲" : "运行中")
+        .accessibilityValue(
+            language.text(task.isIdle ? "status.idle" : "status.running")
+        )
     }
 
     private var metricsRow: some View {
@@ -693,14 +753,16 @@ struct ActiveTaskCard: View {
         HStack(spacing: 4) {
             MiniContextRing(fraction: f, size: 13)
             Text("\(Int(f * 100))%")
-                .font(.system(size: 11, weight: .medium, design: .rounded))
+                .font(.system(size: 11, weight: .medium, design: .default))
                 .monospacedDigit()
                 .foregroundStyle(f >= 0.85 ? AnyShapeStyle(Thermal.red)
                                  : f >= 0.7 ? AnyShapeStyle(Thermal.amber)
-                                 : AnyShapeStyle(.secondary))
+                                 : AnyShapeStyle(Theme.textSecondary))
         }
         .accessibilityElement(children: .ignore)
-        .accessibilityLabel("上下文 \(Int(f * 100))%")
+        .accessibilityLabel(
+            language.format("context.a11y", Int(f * 100))
+        )
     }
 }
 
@@ -725,6 +787,7 @@ extension ActiveTask {
 /// markers except a glowing endpoint. Monotone interpolation — cumulative
 /// series must never overshoot into a fake dip.
 struct Sparkline: View {
+    @Environment(\.appLanguage) private var language
     let curve: [UsagePoint]
     let agent: AgentKind
     let live: Bool
@@ -747,7 +810,7 @@ struct Sparkline: View {
         Chart {
             ForEach(pts, id: \.time) { point in
                 AreaMark(
-                    x: .value("时间", point.time),
+                    x: .value(language.text("chart.time"), point.time),
                     yStart: .value("base", lo - pad),
                     yEnd: .value("tokens", point.totalTokens)
                 )
@@ -755,13 +818,19 @@ struct Sparkline: View {
                 .foregroundStyle(.linearGradient(
                     colors: [agent.color.opacity(0.22), .clear],
                     startPoint: .top, endPoint: .bottom))
-                LineMark(x: .value("时间", point.time), y: .value("tokens", point.totalTokens))
+                LineMark(
+                    x: .value(language.text("chart.time"), point.time),
+                    y: .value("tokens", point.totalTokens)
+                )
                     .interpolationMethod(.monotone)
                     .foregroundStyle(agent.lineColor)
                     .lineStyle(.init(lineWidth: 1.5, lineCap: .round))
             }
             if let last = pts.last {
-                PointMark(x: .value("时间", last.time), y: .value("tokens", last.totalTokens))
+                PointMark(
+                    x: .value(language.text("chart.time"), last.time),
+                    y: .value("tokens", last.totalTokens)
+                )
                     .symbol {
                         Circle()
                             .fill(agent.lineColor)
@@ -784,6 +853,7 @@ struct Sparkline: View {
 /// 35% to P50, 15% to P90, tick marks at both quantiles. The uncertainty
 /// lives in discrete opacity steps, not a lying gradient.
 struct PredictionBand: View {
+    @Environment(\.appLanguage) private var language
     let current: Int
     let prediction: Prediction
     let agent: AgentKind
@@ -822,33 +892,36 @@ struct PredictionBand: View {
                             startPoint: .leading, endPoint: .trailing))
                         .frame(width: max(3, x(current)))
                         .animation(Motion.value, value: current)
-                    tick(at: x(prediction.p50), color: overP50 ? Thermal.amber : .primary.opacity(0.7))
-                    tick(at: x(prediction.p90), color: .primary.opacity(0.3))
+                    tick(
+                        at: x(prediction.p50),
+                        color: overP50 ? Thermal.amber : Theme.textPrimary.opacity(0.7)
+                    )
+                    tick(at: x(prediction.p90), color: Theme.textPrimary.opacity(0.3))
                 }
             }
             .frame(height: 6)
 
             HStack(spacing: 0) {
-                Text("预计 ")
-                    .foregroundStyle(.tertiary)
+                Text(language.text("prediction.p50"))
+                    .foregroundStyle(Theme.textTertiary)
                 Text(prediction.p50.tokenAbbreviated)
                     .fontWeight(.semibold)
                     .foregroundStyle(overP50 ? Thermal.amber : .secondary)
-                Text("  悲观 ")
-                    .foregroundStyle(.tertiary)
+                Text(language.text("prediction.p90"))
+                    .foregroundStyle(Theme.textTertiary)
                 Text(prediction.p90.tokenAbbreviated)
                     .foregroundStyle(current > prediction.p90 ? Thermal.red : .secondary)
                 if let eta {
                     Text("  \(eta)")
-                        .foregroundStyle(.tertiary)
+                        .foregroundStyle(Theme.textTertiary)
                 }
                 Spacer()
                 if prediction.sampleCount == 0 {
-                    Text("超出历史范围")
-                        .foregroundStyle(.tertiary)
+                    Text(language.text("prediction.outside_history"))
+                        .foregroundStyle(Theme.textTertiary)
                 }
             }
-            .font(.system(size: 9, design: .rounded))
+            .font(.system(size: 9, design: .default))
             .monospacedDigit()
         }
         .accessibilityElement(children: .combine)
@@ -863,4 +936,3 @@ struct PredictionBand: View {
 }
 
 // MARK: - Context bar
-

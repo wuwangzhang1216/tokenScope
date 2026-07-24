@@ -227,7 +227,7 @@ final class CodexSessionParser {
             filePath: filePath,
             projectName: project,
             cwd: cwd,
-            title: firstUserText ?? "(无标题会话)",
+            title: firstUserText ?? "",
             model: model,
             firstTimestamp: firstTimestamp,
             lastTimestamp: lastTimestamp,

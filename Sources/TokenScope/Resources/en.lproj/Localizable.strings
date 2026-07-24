@@ -1,0 +1,122 @@
+"app.settings" = "Settings";
+"app.quit" = "Quit";
+"tab.monitor" = "Monitor";
+"tab.stats" = "Stats";
+"tab.history" = "History";
+
+"settings.title" = "Settings";
+"settings.subtitle" = "Preferences are stored locally on this Mac.";
+"settings.language" = "Language";
+"settings.language.description" = "Changes apply immediately across tokenScope.";
+"settings.appearance" = "Appearance";
+"settings.appearance.description" = "Follow macOS or choose a fixed theme.";
+"appearance.system" = "System";
+"appearance.light" = "Light";
+"appearance.dark" = "Dark";
+
+"footer.scanning" = "Scanning sessions…";
+"footer.summary" = "%@ · %d running";
+"a11y.today_tokens" = "Today, %@ tokens";
+"count.session.one" = "%d session";
+"count.session.other" = "%d sessions";
+"count.agent.one" = "%d agent";
+"count.agent.other" = "%d agents";
+"count.message.one" = "%d message";
+"count.message.other" = "%d messages";
+"count.subagent.one" = "%d subagent";
+"count.subagent.other" = "%d subagents";
+
+"monitor.overview" = "Overview";
+"monitor.details" = "Details";
+"monitor.sort.title" = "Sort tasks";
+"monitor.sort.recent" = "Recent";
+"monitor.sort.tokens" = "Tokens";
+"monitor.sort.rate" = "Rate";
+"monitor.sort.context" = "Context";
+"monitor.hint.collapse" = "Collapse to a summary row";
+"monitor.hint.expand" = "Expand to the full card";
+"monitor.empty.title" = "No agents are running";
+"monitor.empty.subtitle" = "Start Claude Code or Codex to see token use and estimates here.";
+"monitor.empty.action" = "%@ tokens today · View stats →";
+
+"status.idle" = "Idle";
+"status.running" = "Running";
+"status.finished" = "%@ finished";
+"status.below_prediction" = "· %d%% below estimate";
+"tokens.used" = "%@, %@ tokens used";
+"task.a11y.summary" = "%@, %@, %@ tokens used";
+
+"squad.agent_count" = "%d agents";
+"squad.parent" = "Parent · lead";
+"squad.subagent.role" = "Sub · %@";
+"squad.subagent.number" = "Subagent %d";
+"squad.a11y.estimate" = "Squad estimated final total %@";
+"squad.a11y.max_context" = "Highest squad context %d%%";
+"squad.a11y.summary" = "%@, squad of %d agents, %@ tokens used";
+
+"context.a11y" = "Context %d%%";
+"delta.a11y" = "%@ %@ versus the previous period";
+"delta.increased" = "Increased";
+"delta.decreased" = "Decreased";
+
+"prediction.p50" = "P50 ";
+"prediction.p90" = "  P90 ";
+"prediction.outside_history" = "Outside history";
+
+"stats.period.title" = "Time range";
+"period.today" = "Today";
+"period.7_days" = "7 days";
+"period.30_days" = "30 days";
+"stats.session_count" = "%d sessions";
+"metric.total_tokens" = "Total tokens";
+"metric.output" = "Output";
+"stats.api_equivalent" = "≈ %@ API equivalent";
+"stats.by_model" = "By model";
+"stats.api_note" = "Costs use official API prices";
+"stats.heatmap" = "30-day activity";
+"stats.less" = "Less";
+"stats.more" = "More";
+"weekday.mon" = "M";
+"weekday.tue" = "T";
+"weekday.wed" = "W";
+"weekday.thu" = "T";
+"weekday.fri" = "F";
+"weekday.sat" = "S";
+"weekday.sun" = "S";
+"chart.date" = "Date";
+"chart.time" = "Time";
+"heatmap.a11y" = "%@, %@ tokens%@";
+"heatmap.dominant" = ", mostly %@";
+
+"history.limit" = "Showing the latest 300 sessions (%d total)";
+"history.search.placeholder" = "Search projects or session titles…";
+"history.search.clear" = "Clear search";
+"history.filter.all" = "All";
+"history.empty" = "No sessions";
+"history.no_match" = "No sessions match “%@”";
+"history.clear_filters" = "Clear filters";
+"history.subagent_help" = "Includes %@";
+"history.just_now" = "Just now";
+"history.minutes_ago" = "%dm ago";
+"history.hours_ago" = "%dh ago";
+"history.days_ago" = "%dd ago %@";
+
+"conversation.back" = "History";
+"conversation.back.a11y" = "Back to session history";
+"conversation.cost" = "Cost ≈";
+"conversation.messages" = "Messages";
+"conversation.duration" = "Duration";
+"conversation.loading" = "Loading session…";
+"conversation.empty" = "No conversation content to display";
+"conversation.count" = "Conversation · %@";
+"tokens.output" = "Output";
+"tokens.input" = "Input";
+"tokens.cache_write" = "Cache write";
+"tokens.cache_read" = "Cache read";
+
+"session.untitled" = "(Untitled session)";
+
+"role.research" = "research";
+"role.build" = "build";
+"role.verify" = "verify";
+"role.write" = "write";

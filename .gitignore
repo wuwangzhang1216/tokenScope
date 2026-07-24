@@ -3,3 +3,11 @@ build/
 .DS_Store
 *.log
 __pycache__/
+promo/node_modules/
+promo/.remotion/
+promo/audio/
+promo/public/
+launch/gui-audit/
+launch/video-qa/
+launch/product-hunt/measured-presence.md
+launch/product-hunt/source/*.png

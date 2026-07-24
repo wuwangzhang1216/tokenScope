@@ -50,7 +50,10 @@ final class AppState: ObservableObject {
     /// Render-only: seed a fixed set of active tasks without starting the store,
     /// so `--render` can capture states (e.g. a Codex squad) deterministically.
     init(demoActiveTasks: [ActiveTask]) {
+        sessions = demoActiveTasks.map(\.summary)
         activeTasks = demoActiveTasks
+        daily = Self.computeDaily(from: sessions)
+        todayTokens = Self.todayTotal(sessions)
         scanning = false
     }
 
@@ -68,12 +71,17 @@ final class AppState: ObservableObject {
     /// grows, the context ring fills as tokens land, and `burnRate` returns nil
     /// unless the newest curve point is fresh. Freeze the data and every one of
     /// them is silent. Nothing was wrong with the animations; nothing was firing.
-    init(demo: Void) {
+    init(demo: Void, live: Bool = true) {
         let now = Date()
         sessions = DemoFixture.sessions(now: now)
         activeTasks = DemoFixture.activeTasks(now: now)
         daily = Self.computeDaily(from: sessions)
+        // The fabricated history can fall just across midnight depending on the
+        // machine's timezone. Live fixture tasks are always "now", so include
+        // them explicitly and never let launch screenshots show 0 beside a
+        // non-zero burn rate.
         todayTokens = Self.todayTotal(sessions)
+            + activeTasks.reduce(0) { $0 + $1.summary.totalTokens }
         // TS_DEMO_WARP=<seconds>: pretend this take began that many seconds into
         // the session. Every take otherwise seeds at the same numbers, so cutting
         // between takes made the always-visible running total JUMP BACKWARD — a
@@ -96,7 +104,9 @@ final class AppState: ObservableObject {
             todayTokens += Int(Double(DemoFixture.totalBurnPerMinute) * warp / 60)
         }
         scanning = false
-        startDemoHeartbeat()
+        if live {
+            startDemoHeartbeat()
+        }
     }
 
     private static func todayTotal(_ s: [SessionSummary]) -> Int {
@@ -153,7 +163,7 @@ final class AppState: ObservableObject {
 
     private var demoHeartbeat: Timer?
 
-    /// Agent of the hottest running task — tints the panel's ambient glow.
+    /// Agent of the hottest running task — colors the compact live-rate signal.
     var dominantActiveAgent: AgentKind? {
         activeTasks.max { ($0.burnRate ?? 0) < ($1.burnRate ?? 0) }?.summary.agent
             ?? activeTasks.first?.summary.agent
