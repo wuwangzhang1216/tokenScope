@@ -181,9 +181,9 @@ flowchart LR
 
 ### 下载 Release
 
-从 [GitHub Releases](https://github.com/wuwangzhang1216/tokenScope/releases/latest) 下载 Universal macOS DMG，打开后将 `TokenScope.app` 拖入“应用程序”。同一 Release 也提供便携 Universal zip 与 SHA-256 校验文件。
+从 [GitHub Releases](https://github.com/wuwangzhang1216/tokenScope/releases/latest) 下载 v1.1.0 Universal macOS DMG，打开后将 `TokenScope.app` 拖入“应用程序”。同一 Release 也提供便携 Universal zip 与 SHA-256 校验文件。
 
-当前 Release 已使用 Apple Developer ID 证书签名，但尚未完成 Apple notarization，也没有自动更新渠道。如果 Gatekeeper 阻止首次启动，请在 Finder 中右键应用并选择“打开”。
+v1.1.0 Release 已完成 Developer ID 签名与 Apple notarization，notarization ticket 已 stapled 至 DMG。当前没有自动更新渠道。
 
 ### 环境要求
 
@@ -281,7 +281,7 @@ TS_APPEARANCE=dark  .build/release/TokenScope --demo stats
 ## 当前边界
 
 - 仅支持 macOS 14+。
-- GitHub Releases 提供 Developer ID 签名的 Universal macOS DMG 与 zip；当前尚未完成 Apple notarization，也没有自动更新渠道。
+- GitHub Releases 提供已完成 Developer ID 签名与 Apple notarization 的 Universal macOS DMG 和 zip，notarization ticket 已 stapled 至 DMG；当前没有自动更新渠道。
 - 只读取固定默认目录中的 Claude Code、Codex、opencode 与 Grok Build / CLI 数据。
 - 当前没有 Agent 版本 / schema 兼容矩阵；上游本地格式变化后，parser 可能需要同步适配。
 - Token 与上下文字段受各来源 schema 限制，不保证四种来源完全对称。

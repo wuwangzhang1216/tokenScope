@@ -237,7 +237,7 @@ The initial scan reads local session data to extract usage, timestamps, models, 
 
 ### What are the installation requirements?
 
-The app requires macOS 14 or later. Download the [v1.1.0 Universal DMG](https://github.com/wuwangzhang1216/tokenScope/releases/download/v1.1.0/TokenScope-v1.1.0-macos-universal.dmg), open it, and drag `TokenScope.app` into Applications. The same release includes a portable Universal zip and SHA-256 checksums, and supports Apple Silicon plus Intel Macs. The artifacts are Developer ID signed but not yet Apple notarized; if Gatekeeper blocks first launch, right-click the app in Finder and choose **Open**.
+The app requires macOS 14 or later. Download the [v1.1.0 Universal DMG](https://github.com/wuwangzhang1216/tokenScope/releases/download/v1.1.0/TokenScope-v1.1.0-macos-universal.dmg), open it, and drag `TokenScope.app` into Applications. The same release includes a portable Universal zip and SHA-256 checksums, and supports Apple Silicon plus Intel Macs. The artifacts are Developer ID signed, Apple notarized, and distributed with stapled notarization tickets.
 
 ### Is the interface available in English?
 
@@ -411,7 +411,7 @@ Completed launch prerequisites:
 
 These are the remaining gates before a launch date should be locked:
 
-1. **Release trust:** verify the Developer ID signature, both architectures, checksums, and clean-Mac installation. Apple notarization is still pending, so retain the exact Gatekeeper first-open flow.
+1. **Release trust:** verify the Developer ID signature, Apple notarization, both architectures, checksums, and clean-Mac installation.
 2. **YouTube:** upload the 45-second film and replace `[TBD]` with a tested full URL.
 3. **Maker identity:** add the real personal Product Hunt account(s), X account, name, portrait, and contact email.
 4. **Primary URL:** decide whether Product Hunt points to GitHub or to a dedicated English landing page.

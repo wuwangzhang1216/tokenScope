@@ -181,9 +181,9 @@ This also means that the real UI, benchmarks, and some development renders may d
 
 ### Download a release
 
-Download the Universal macOS DMG from [GitHub Releases](https://github.com/wuwangzhang1216/tokenScope/releases/latest), open it, and drag `TokenScope.app` into Applications. A portable Universal zip and SHA-256 checksums are included in the same release.
+Download the v1.1.0 Universal macOS DMG from [GitHub Releases](https://github.com/wuwangzhang1216/tokenScope/releases/latest), open it, and drag `TokenScope.app` into Applications. A portable Universal zip and SHA-256 checksums are included in the same release.
 
-The current release is signed with an Apple Developer ID certificate but has not yet been notarized by Apple, and there is no automatic update channel. If Gatekeeper blocks first launch, right-click the app in Finder and choose **Open**.
+The v1.1.0 release is Developer ID–signed and notarized by Apple, with the notarization ticket stapled to the DMG. There is no automatic update channel.
 
 ### Requirements
 
@@ -282,7 +282,7 @@ See [`promo/README.md`](promo/README.md) for the complete preview, render, and d
 ## Current limitations
 
 - macOS 14+ only.
-- GitHub Releases provides Developer ID–signed Universal macOS DMG and zip artifacts. Apple notarization and automatic updates are not yet available.
+- GitHub Releases provides Developer ID–signed, Apple-notarized Universal macOS DMG and zip artifacts; the notarization ticket is stapled to the DMG. There is currently no automatic update channel.
 - Reads data only from the fixed default directories for Claude Code, Codex, opencode, and Grok Build / CLI.
 - There is no agent-version / schema compatibility matrix yet. Parsers may need to be updated when upstream local formats change.
 - Token and context fields are limited by each source schema; the four sources are not guaranteed to be fully symmetrical.

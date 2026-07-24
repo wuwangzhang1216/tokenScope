@@ -23,7 +23,7 @@ Requires macOS 14 or later.
 - **ZIP — portable:** `TokenScope-v1.1.0-macos-universal.zip`
 - **Checksums:** `SHA256SUMS.txt`
 
-Both application packages contain a Universal binary for Apple Silicon and Intel Macs and are signed with an Apple Developer ID certificate.
+Both application packages contain a Universal binary for Apple Silicon and Intel Macs. They are signed with an Apple Developer ID certificate, notarized by Apple, and distributed with stapled notarization tickets.
 
 ## Verify the download
 
@@ -41,6 +41,6 @@ codesign --verify --deep --strict --verbose=2 /Applications/TokenScope.app
 
 ## Known limitation
 
-This release is Developer ID signed but has not yet been notarized by Apple. macOS may require explicit approval on first launch: in Finder, right-click `TokenScope.app` and choose **Open**. There is not yet an automatic update channel.
+There is not yet an automatic update channel.
 
 tokenScope is open source under the MIT License. Bug reports, parser improvements, accessibility work, new local-source adapters, and other contributions are welcome.
