@@ -3,11 +3,13 @@ import AppKit
 
 // MARK: - Design tokens
 //
-// "Control Center 的延伸,不是网站":一层真玻璃 (.hudWindow),其上所有层级
-// 用 Surface 不透明度阶梯 + 0.5-1pt 发丝描边构成,零多层阴影、零二次 blur。
-// 色彩纪律 90/8/2:~90% 中性表面;~8% agent 品牌色只做身份(状态点、
-// sparkline、进度填充、badge),每卡最多 3 个触点;~2% 琥珀/红只做阈值告警。
-// 字体:rounded 只给数字(负字距 + monospacedDigit),标题正文用默认 SF。
+// Codex-style surface logic: light mode uses a #f6f6f6 underlay, white
+// surfaces, and low-contrast borders. Dark mode uses a deliberate solid-color
+// staircase (#141414 → #181818 → #232323 → #282828 → #2d2d2d → #363636).
+// The two appearances share semantic roles, not one inverted opacity ladder.
+//
+// Agent hues are data ink only: status dots, series, sparklines, and compact
+// identity marks. They never tint the window, card surface, or focus state.
 
 extension Color {
     /// Appearance-dynamic color (macOS light/dark).
@@ -29,38 +31,61 @@ extension NSColor {
     }
 }
 
-/// Opacity ladder over the single glass layer. Elevation = brighter fill,
-/// never a second blur or stacked shadows. Each layer boosts its alpha when
-/// the system asks for increased contrast.
-enum Surface {
-    /// Card plate resting on the glass.
-    static let card = layer(light: 0.045, dark: 0.055, contrastBoost: 0.03)
-    /// Recessed wells: progress tracks, search field, sparkline floor.
-    static let inset = layer(light: 0.035, dark: 0.03, contrastBoost: 0.03)
-    /// Hover rows / floating layers.
-    static let raised = layer(light: 0.07, dark: 0.09, contrastBoost: 0.05)
-    /// 0.5-1pt hairlines.
-    static let hairline = layer(light: 0.09, dark: 0.08, contrastBoost: 0.15)
-    /// An emphasized hairline: focus rings. Must out-weigh `hairline` in every
-    /// appearance — including Increase Contrast, where a frozen opacity would
-    /// let the idle border overtake the focused one and invert the indicator.
-    static let hairlineStrong = layer(light: 0.24, dark: 0.30, contrastBoost: 0.20)
-    /// Top-lit stroke pair for card rims.
-    static let strokeTop = layer(light: 0.10, dark: 0.17, contrastBoost: 0.11)
-    static let strokeBottom = layer(light: 0.03, dark: 0.04, contrastBoost: 0.08)
+enum Theme {
+    static let appBackground = Color(light: .rgb(0xF6F6F6), dark: .rgb(0x141414))
+    static let surface = Color(light: .rgb(0xFFFFFF), dark: .rgb(0x181818))
+    static let panel = Color(light: .rgb(0xFFFFFF), dark: .rgb(0x232323))
+    static let inset = Color(light: .rgb(0xF6F6F6), dark: .rgb(0x282828))
+    static let control = Color(light: .rgb(0xFFFFFF), dark: .rgb(0x2D2D2D))
+    static let popover = Color(light: .rgb(0xFFFFFF), dark: .rgb(0x363636))
 
-    /// Black-on-light / white-on-dark at the given alphas, re-resolved per
-    /// draw so Increase Contrast picks up without relaunch.
-    private static func layer(light: CGFloat, dark: CGFloat, contrastBoost: CGFloat) -> Color {
-        Color(nsColor: NSColor(name: nil) { appearance in
-            let isDark = appearance.bestMatch(from: [.darkAqua, .aqua]) == .darkAqua
-            let boost = NSWorkspace.shared.accessibilityDisplayShouldIncreaseContrast ? contrastBoost : 0
-            let alpha = (isDark ? dark : light) + boost
-            return isDark
-                ? NSColor(srgbRed: 1, green: 1, blue: 1, alpha: alpha)
-                : NSColor(srgbRed: 0, green: 0, blue: 0, alpha: alpha)
-        })
+    static let borderLight = semanticAlpha(lightHex: 0x1A1C1F, light: 0.049, dark: 0.042)
+    static let border = semanticAlpha(lightHex: 0x1A1C1F, light: 0.078, dark: 0.084)
+    static let borderHeavy = semanticAlpha(lightHex: 0x1A1C1F, light: 0.117, dark: 0.156)
+    static let selected = semanticAlpha(lightHex: 0x1A1C1F, light: 0.049, dark: 0.052)
+    static let hover = semanticAlpha(lightHex: 0x1A1C1F, light: 0.053, dark: 0.078)
+    static let pressed = semanticAlpha(lightHex: 0x1A1C1F, light: 0.039, dark: 0.12)
+
+    static let textPrimary = Color(light: .rgb(0x1A1C1F), dark: .rgb(0xFFFFFF))
+    static let textSecondary = Color(
+        light: .rgb(0x1A1C1F, 0.695),
+        dark: .rgb(0xFFFFFF, 0.71)
+    )
+    static let textTertiary = Color(
+        light: .rgb(0x1A1C1F, 0.495),
+        dark: .rgb(0xFFFFFF, 0.498)
+    )
+    static let focus = Color(light: .rgb(0x339CFF), dark: .rgb(0x83C3FF, 0.76))
+    static let accentSoft = Color(light: .rgb(0xE5F2FF), dark: .rgb(0x0D273F))
+
+    private static func semanticAlpha(
+        lightHex: UInt32,
+        light: CGFloat,
+        dark: CGFloat
+    ) -> Color {
+        Color(
+            light: .rgb(lightHex, light),
+            dark: .rgb(0xFFFFFF, dark)
+        )
     }
+}
+
+/// Compatibility names used throughout the views. The values are semantic,
+/// appearance-specific solids and overlays—not a global glass opacity ladder.
+enum Surface {
+    static let canvas = Theme.appBackground
+    static let main = Theme.surface
+    static let card = Theme.panel
+    static let inset = Theme.inset
+    static let control = Theme.control
+    static let raised = Theme.popover
+    static let hover = Theme.hover
+    static let selected = Theme.selected
+    static let pressed = Theme.pressed
+    static let hairline = Theme.border
+    static let hairlineStrong = Theme.focus
+    static let strokeTop = Theme.borderHeavy
+    static let strokeBottom = Theme.borderLight
 }
 
 enum Metrics {
@@ -88,11 +113,15 @@ struct MenuCapsule: View {
                 .font(.system(size: 7, weight: .semibold))
                 .opacity(0.55)
         }
-        .foregroundStyle(.secondary)
+        .foregroundStyle(Theme.textSecondary)
         .padding(.horizontal, 9)
         .frame(height: Metrics.control)
-        .background(Surface.inset, in: Capsule())
-        .contentShape(Capsule())
+        .background(Surface.control, in: RoundedRectangle(cornerRadius: 8, style: .continuous))
+        .overlay {
+            RoundedRectangle(cornerRadius: 8, style: .continuous)
+                .strokeBorder(Surface.hairline, lineWidth: 0.5)
+        }
+        .contentShape(RoundedRectangle(cornerRadius: 8, style: .continuous))
     }
 }
 
@@ -108,7 +137,7 @@ struct MenuCapsule: View {
 struct Wordmark: View {
     var size: CGFloat = 15
     /// Wordmark colour. Scope Ink on light surfaces, White on dark.
-    var ink: Color = .primary
+    var ink: Color = Theme.textPrimary
 
     var body: some View {
         HStack(spacing: size * 0.42) {
@@ -170,75 +199,10 @@ extension AgentKind {
     }
 }
 
-// MARK: - Backdrop
-
-/// Frosted-glass backdrop (NSVisualEffectView) for the whole panel.
-struct VisualEffectBackground: NSViewRepresentable {
-    var material: NSVisualEffectView.Material = .hudWindow
-    var blendingMode: NSVisualEffectView.BlendingMode = .behindWindow
-
-    func makeNSView(context: Context) -> NSVisualEffectView {
-        let v = NSVisualEffectView()
-        v.material = material
-        v.blendingMode = blendingMode
-        v.state = .active
-        return v
-    }
-
-    func updateNSView(_ nsView: NSVisualEffectView, context: Context) {
-        nsView.material = material
-        nsView.blendingMode = blendingMode
-        nsView.state = .active
-    }
-}
-
-/// Makes the MenuBarExtra host window transparent so the visual-effect view
-/// actually blurs the desktop behind it instead of sitting on an opaque window.
-struct WindowGlassConfigurator: NSViewRepresentable {
-    private static func apply(to view: NSView) {
-        DispatchQueue.main.async {
-            guard let window = view.window else { return }
-            window.isOpaque = false
-            window.backgroundColor = .clear
-        }
-    }
-
-    func makeNSView(context: Context) -> NSView {
-        let view = NSView()
-        Self.apply(to: view)
-        return view
-    }
-
-    func updateNSView(_ nsView: NSView, context: Context) {
-        Self.apply(to: nsView)
-    }
-}
-
-/// One ambient radial glow between the glass and the content, tinted by the
-/// dominant running agent. The cheapest possible "the panel knows who's
-/// burning" signal — static, only the color crossfades.
-struct AmbientGlow: View {
-    let agent: AgentKind?
-
-    var body: some View {
-        // Bleeds from the top edge like light spilling in from the menu bar —
-        // a blob floating mid-panel reads as a smudge instead.
-        RadialGradient(
-            colors: [(agent?.color ?? .clear).opacity(0.05), .clear],
-            center: UnitPoint(x: 0.5, y: -0.1),
-            startRadius: 10,
-            endRadius: 300
-        )
-        .animation(.easeInOut(duration: 1.5), value: agent)
-        .allowsHitTesting(false)
-    }
-}
-
 // MARK: - Card plate
 
-/// Neutral plate on the glass: Surface.card fill + top-lit hairline + one
-/// soft shadow. A running card's rim glows in its agent color instead —
-/// "only the living card lights up".
+/// Legacy call-site name, now a neutral solid panel. Agent identity is carried
+/// by the content (status dot, logo, series) rather than tinting the container.
 struct GlassCard<Content: View>: View {
     var tint: Color?
     /// Agent color for the rim of a live card.
@@ -256,27 +220,12 @@ struct GlassCard<Content: View>: View {
             .padding(12)
             .frame(maxWidth: .infinity, alignment: .leading)
             .background {
-                // Shadow lives on the shape, never on the container —
-                // a container shadow would halo every glyph inside.
-                ZStack {
-                    RoundedRectangle(cornerRadius: 14, style: .continuous)
-                        .fill(Surface.card)
-                        .shadow(color: .black.opacity(0.18), radius: 8, y: 3)
-                    if let tint {
-                        RoundedRectangle(cornerRadius: 14, style: .continuous)
-                            .fill(tint.opacity(0.04))
-                    }
-                }
+                RoundedRectangle(cornerRadius: 12, style: .continuous)
+                    .fill(Surface.card)
             }
             .overlay {
-                RoundedRectangle(cornerRadius: 14, style: .continuous)
-                    .strokeBorder(
-                        LinearGradient(
-                            colors: [rim?.opacity(0.35) ?? Surface.strokeTop, Surface.strokeBottom],
-                            startPoint: .top, endPoint: .bottom
-                        ),
-                        lineWidth: 1
-                    )
+                RoundedRectangle(cornerRadius: 12, style: .continuous)
+                    .strokeBorder(Surface.hairline, lineWidth: 0.5)
             }
     }
 }
@@ -293,8 +242,8 @@ struct MetricLabel: View {
     var body: some View {
         Text(text)
             .font(.system(size: 10, weight: .semibold))
-            .tracking(0.8)
-            .foregroundStyle(.secondary)
+            .tracking(0.15)
+            .foregroundStyle(Theme.textSecondary)
     }
 }
 
@@ -310,16 +259,16 @@ struct MetricNumber: View {
     var body: some View {
         HStack(alignment: .firstTextBaseline, spacing: 4) {
             Text(value.tokenAbbreviated)
-                .font(.system(size: size, weight: .semibold, design: .rounded))
+                .font(.system(size: size, weight: .semibold, design: .default))
                 .monospacedDigit()
                 .tracking(size >= 24 ? -0.6 : -0.2)
-                .foregroundStyle(color ?? .primary)
+                .foregroundStyle(color ?? Theme.textPrimary)
                 .contentTransition(reduceMotion ? .identity : .numericText(value: Double(value)))
                 .animation(reduceMotion ? nil : Motion.value, value: value)
             if let unit {
                 Text(unit)
                     .font(.system(size: 11))
-                    .foregroundStyle(.secondary)
+                    .foregroundStyle(Theme.textSecondary)
             }
         }
         // The headline number must never wrap ("90.20" / "M" on two lines) —
@@ -339,7 +288,7 @@ struct MicroHeader: View {
     var body: some View {
         Text(text)
             .font(.system(size: 11, weight: .semibold))
-            .foregroundStyle(.secondary)
+            .foregroundStyle(Theme.textSecondary)
             .frame(maxWidth: .infinity, alignment: .leading)
     }
 }
@@ -446,6 +395,7 @@ struct PingDot: View {
 /// red past it. Used everywhere context is shown — overview rows, squad rows,
 /// and the full task card (a full-width bar competed with the prediction band).
 struct MiniContextRing: View {
+    @Environment(\.appLanguage) private var language
     let fraction: Double
     var size: CGFloat = 15
 
@@ -457,7 +407,7 @@ struct MiniContextRing: View {
 
     var body: some View {
         ZStack {
-            Circle().stroke(Color.primary.opacity(0.12), lineWidth: 2.4)
+            Circle().stroke(Theme.textPrimary.opacity(0.12), lineWidth: 2.4)
             Circle()
                 .trim(from: 0, to: max(0.03, min(1, fraction)))
                 .stroke(color, style: StrokeStyle(lineWidth: 2.4, lineCap: .round))
@@ -466,7 +416,9 @@ struct MiniContextRing: View {
                 .animation(.easeInOut(duration: 0.3), value: color)
         }
         .frame(width: size, height: size)
-        .accessibilityLabel("上下文 \(Int(fraction * 100))%")
+        .accessibilityLabel(
+            language.format("context.a11y", Int(fraction * 100))
+        )
     }
 }
 
@@ -482,7 +434,7 @@ struct Chip: View {
                 Image(systemName: icon).font(.system(size: 8, weight: .bold))
             }
             Text(text)
-                .font(.system(size: 10, weight: .medium, design: .rounded))
+                .font(.system(size: 10, weight: .medium, design: .default))
                 .monospacedDigit()
         }
         .foregroundStyle(tint)
@@ -494,6 +446,7 @@ struct Chip: View {
 
 /// Period-over-period delta badge. Identity-colored (spend is not a verdict).
 struct DeltaBadge: View {
+    @Environment(\.appLanguage) private var language
     let fraction: Double
     let tint: Color
 
@@ -502,7 +455,7 @@ struct DeltaBadge: View {
             Image(systemName: fraction >= 0 ? "arrow.up.right" : "arrow.down.right")
                 .font(.system(size: 7, weight: .bold))
             Text(Self.label(fraction))
-                .font(.system(size: 9, weight: .semibold, design: .rounded))
+                .font(.system(size: 9, weight: .semibold, design: .default))
                 .monospacedDigit()
         }
         .foregroundStyle(tint)
@@ -510,7 +463,13 @@ struct DeltaBadge: View {
         .padding(.vertical, 2)
         .background(tint.opacity(0.13), in: Capsule())
         .accessibilityElement(children: .ignore)
-        .accessibilityLabel("较上期\(fraction >= 0 ? "增长" : "下降") \(Self.label(fraction))")
+        .accessibilityLabel(
+            language.format(
+                "delta.a11y",
+                language.text(fraction >= 0 ? "delta.increased" : "delta.decreased"),
+                Self.label(fraction)
+            )
+        )
     }
 
     /// A 200× swing is real but unreadable — cap the label, keep the arrow.
@@ -524,8 +483,7 @@ struct DeltaBadge: View {
 
 // MARK: - Capsule segmented control
 
-/// Capsule segmented control with a sliding thumb: transparent chrome,
-/// selected = raised fill + full-white text.
+/// Compact segmented control with a sliding neutral selection plate.
 struct CapsuleSegmented<T: Hashable>: View {
     @Binding var selection: T
     let options: [(T, String)]
@@ -540,27 +498,36 @@ struct CapsuleSegmented<T: Hashable>: View {
                 } label: {
                     Text(option.1)
                         .font(.system(size: 11.5, weight: selected ? .semibold : .regular))
-                        .foregroundStyle(selected ? AnyShapeStyle(.primary) : AnyShapeStyle(.secondary))
+                        .foregroundStyle(
+                            selected
+                                ? AnyShapeStyle(Theme.textPrimary)
+                                : AnyShapeStyle(Theme.textSecondary)
+                        )
                         .padding(.horizontal, 12)
-                        .padding(.vertical, 6)
+                        .padding(.vertical, 5)
                         .background {
                             if selected {
-                                Capsule()
+                                RoundedRectangle(cornerRadius: 7, style: .continuous)
                                     .fill(Surface.raised)
                                     .overlay {
-                                        Capsule().strokeBorder(Surface.strokeTop, lineWidth: 1)
+                                        RoundedRectangle(cornerRadius: 7, style: .continuous)
+                                            .strokeBorder(Surface.hairline, lineWidth: 0.5)
                                     }
                                     .matchedGeometryEffect(id: "thumb", in: ns)
                             }
                         }
-                        .contentShape(Capsule())
+                        .contentShape(RoundedRectangle(cornerRadius: 7, style: .continuous))
                 }
                 .buttonStyle(.plain)
                 .accessibilityAddTraits(selected ? [.isSelected] : [])
             }
         }
         .padding(2)
-        .background(Surface.inset, in: Capsule())
+        .background(Surface.inset, in: RoundedRectangle(cornerRadius: 9, style: .continuous))
+        .overlay {
+            RoundedRectangle(cornerRadius: 9, style: .continuous)
+                .strokeBorder(Surface.hairline, lineWidth: 0.5)
+        }
     }
 }
 
@@ -578,21 +545,21 @@ struct EmptyState: View {
         VStack(spacing: 8) {
             Image(systemName: icon)
                 .font(.system(size: 24, weight: .light))
-                .foregroundStyle(.quaternary)
+                .foregroundStyle(Theme.textTertiary)
             Text(title)
                 .font(.system(size: 13))
-                .foregroundStyle(.secondary)
+                .foregroundStyle(Theme.textSecondary)
             if let subtitle {
                 Text(subtitle)
                     .font(.system(size: 11))
-                    .foregroundStyle(.tertiary)
+                    .foregroundStyle(Theme.textTertiary)
                     .multilineTextAlignment(.center)
             }
             if let actionLabel, let action {
                 Button(action: action) {
                     Text(actionLabel)
                         .font(.system(size: 11, weight: .medium))
-                        .foregroundStyle(.secondary)
+                        .foregroundStyle(Theme.textSecondary)
                 }
                 .buttonStyle(.plain)
                 .padding(.top, 2)
@@ -613,7 +580,7 @@ struct HoverHighlight: ViewModifier {
     func body(content: Content) -> some View {
         content
             .background(
-                hovering ? Surface.raised : .clear,
+                hovering ? Surface.hover : .clear,
                 in: RoundedRectangle(cornerRadius: 8, style: .continuous)
             )
             .animation(.easeOut(duration: 0.12), value: hovering)

@@ -21,13 +21,25 @@ func runRenderMode(outputDir: String) {
     if let v = ProcessInfo.processInfo.environment["TS_OVERVIEW"] {
         UserDefaults.standard.set(v == "1", forKey: "ts.monitor.overview")
     }
+    let language = AppLanguage.fromEnvironment()
     try? FileManager.default.createDirectory(atPath: outputDir, withIntermediateDirectories: true)
 
+    // TS_DEMO_DATA=1 provides the complete, frozen fixture for reproducible
+    // Monitor, Stats, History, and session-detail launch assets.
+    let demoData = ProcessInfo.processInfo.environment["TS_DEMO_DATA"] == "1"
     // TS_DEMO_SQUAD=1 seeds a Codex fan-out (parent + subagents) so the squad
     // card renders deterministically without a live concurrent fan-out.
     let demoSquad = ProcessInfo.processInfo.environment["TS_DEMO_SQUAD"] == "1"
-    let state = demoSquad ? AppState(demoActiveTasks: makeDemoSquad()) : AppState()
+    let state: AppState
+    if demoSquad {
+        state = AppState(demoActiveTasks: makeDemoSquad())
+    } else if demoData {
+        state = AppState(demo: (), live: false)
+    } else {
+        state = AppState()
+    }
     var windows: [NSWindow] = []
+    var settingsWindow: NSWindow?
 
     func snapshot(window: NSWindow, to path: String) {
         guard let view = window.contentView else { return }
@@ -47,15 +59,40 @@ func runRenderMode(outputDir: String) {
             window.isOpaque = false
             window.backgroundColor = .clear
             window.contentView = NSHostingView(
-                rootView: RootView(initialTab: tab).environmentObject(state)
+                rootView: RootView(initialTab: tab)
+                    .environmentObject(state)
+                    .environment(\.appLanguage, language)
+                    .environment(\.locale, language.locale)
             )
             window.orderFrontRegardless()
             windows.append(window)
+        }
+        if ProcessInfo.processInfo.environment["TS_RENDER_SETTINGS"] == "1" {
+            let preferences = AppPreferences()
+            let window = NSWindow(
+                contentRect: NSRect(x: 300, y: 300, width: 410, height: 260),
+                styleMask: [.borderless], backing: .buffered, defer: false
+            )
+            window.isOpaque = true
+            window.backgroundColor = .windowBackgroundColor
+            window.contentView = NSHostingView(
+                rootView: TokenScopeSettingsView()
+                    .environmentObject(preferences)
+                    .environment(\.appLanguage, language)
+                    .environment(\.locale, language.locale)
+                    .preferredColorScheme(preferences.appearance.colorScheme)
+                    .background(Surface.canvas)
+            )
+            window.orderFrontRegardless()
+            settingsWindow = window
         }
         // Give SwiftUI a beat to lay out charts and lists before capturing.
         DispatchQueue.main.asyncAfter(deadline: .now() + 3) {
             for (i, tab) in PanelTab.allCases.enumerated() {
                 snapshot(window: windows[i], to: "\(outputDir)/tab-\(tab.fileName).png")
+            }
+            if let settingsWindow {
+                snapshot(window: settingsWindow, to: "\(outputDir)/settings.png")
             }
             print("rendered \(PanelTab.allCases.count) tabs to \(outputDir)")
             exit(0)
@@ -65,7 +102,7 @@ func runRenderMode(outputDir: String) {
     var attempts = 0
     func waitForScan() {
         attempts += 1
-        if demoSquad || !state.scanning || attempts > 240 {
+        if demoSquad || demoData || !state.scanning || attempts > 240 {
             renderAll()
         } else {
             DispatchQueue.main.asyncAfter(deadline: .now() + 1) { waitForScan() }
@@ -87,9 +124,9 @@ private func makeDemoSquad() -> [ActiveTask] {
         SessionSummary(
             agent: .codex, sessionId: id,
             filePath: "demo://\(id)",
-            projectName: "从零开始学 python",
+            projectName: "python-course",
             cwd: "/Users/demo/python-course",
-            title: "请深度把网上 stanford、uoft、MIT 等名校 python 入门课打包成一门课",
+            title: "Build a practical Python course from leading university curricula",
             model: "gpt-5.6-sol",
             firstTimestamp: now.addingTimeInterval(-1800),
             lastTimestamp: now,
@@ -123,9 +160,9 @@ private func makeDemoSquad() -> [ActiveTask] {
 
     return [
         task(summary(id: parentId, role: nil, isSub: false, tokens: 244_700_000, ctx: 152_000), burn: 900_000),
-        task(summary(id: "3534f92cb5d1", role: "研究", isSub: true, tokens: 244_900_000, ctx: 144_000), burn: 820_000),
-        task(summary(id: "954d0a4921e7", role: "打包", isSub: true, tokens: 244_000_000, ctx: 138_000), burn: 540_000),
-        task(summary(id: "b382f203db44", role: "编写", isSub: true, tokens: 241_100_000, ctx: 141_000), burn: 700_000),
+        task(summary(id: "3534f92cb5d1", role: "research", isSub: true, tokens: 244_900_000, ctx: 144_000), burn: 820_000),
+        task(summary(id: "954d0a4921e7", role: "build", isSub: true, tokens: 244_000_000, ctx: 138_000), burn: 540_000),
+        task(summary(id: "b382f203db44", role: "write", isSub: true, tokens: 241_100_000, ctx: 141_000), burn: 700_000),
     ]
 }
 

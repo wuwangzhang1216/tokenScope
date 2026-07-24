@@ -201,6 +201,7 @@ func runDemoMode(scene: DemoScene) {
     Demo.isActive = true
     let app = NSApplication.shared
     BrandFont.register()
+    let language = AppLanguage.fromEnvironment()
 
     let dark = ProcessInfo.processInfo.environment["TS_APPEARANCE"] != "light"
     app.appearance = NSAppearance(named: dark ? .darkAqua : .aqua)
@@ -239,8 +240,8 @@ func runDemoMode(scene: DemoScene) {
                             backing: .buffered, defer: false)
     backdrop.isOpaque = true
     backdrop.backgroundColor = dark
-        ? NSColor(srgbRed: 0x0B / 255, green: 0x12 / 255, blue: 0x20 / 255, alpha: 1)
-        : NSColor(srgbRed: 0xF7 / 255, green: 0xF9 / 255, blue: 0xFC / 255, alpha: 1)
+        ? NSColor(srgbRed: 0x14 / 255, green: 0x14 / 255, blue: 0x14 / 255, alpha: 1)
+        : NSColor(srgbRed: 0xF6 / 255, green: 0xF6 / 255, blue: 0xF6 / 255, alpha: 1)
     // Above the Dock and the menu bar, not merely .floating. The Dock's window
     // level is 20 and .floating is 3, so a floating backdrop does not cover it —
     // the macro take, whose crop reached the bottom of the screen, recorded the
@@ -260,6 +261,8 @@ func runDemoMode(scene: DemoScene) {
     window.contentView = NSHostingView(
         rootView: DemoStage(state: state, zoom: zoom, push: scene.push,
                             duration: scene.runtime, anchor: scene.anchor)
+            .environment(\.appLanguage, language)
+            .environment(\.locale, language.locale)
             .frame(width: size.width, height: size.height)
             .clipped()
     )
@@ -267,6 +270,11 @@ func runDemoMode(scene: DemoScene) {
 
     let top = screen.height - origin.y - size.height
     print("DEMO_RECT \(Int(origin.x)) \(Int(top)) \(Int(size.width)) \(Int(size.height))")
+    // Recording handshake: the capture script starts only after the opaque
+    // stage and product window are fully present. Beats begin after a fixed
+    // preroll, so every take has a stable source time zero and safe handles.
+    print("DEMO_READY \(scene.rawValue)")
+    fflush(stdout)
 
     let script = beats(for: scene)
 
@@ -292,7 +300,8 @@ func runDemoMode(scene: DemoScene) {
             exit(0)
         }
     }
-    // The fixture is synchronous; one beat for SwiftUI to lay out the charts.
+    // The fixture is synchronous; one fixed preroll lets SwiftUI finish layout
+    // and gives the recorder enough time to begin before the first beat.
     DispatchQueue.main.asyncAfter(deadline: .now() + 1.5) { start() }
     app.run()
 }

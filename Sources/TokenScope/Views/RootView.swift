@@ -1,16 +1,25 @@
 import SwiftUI
 
 enum PanelTab: String, CaseIterable, Identifiable {
-    case now = "监控"
-    case stats = "统计"
-    case history = "历史"
+    case now
+    case stats
+    case history
     var id: String { rawValue }
 
     var index: Int { Self.allCases.firstIndex(of: self) ?? 0 }
+
+    func label(in language: AppLanguage) -> String {
+        switch self {
+        case .now: return language.text("tab.monitor")
+        case .stats: return language.text("tab.stats")
+        case .history: return language.text("tab.history")
+        }
+    }
 }
 
 struct RootView: View {
     @EnvironmentObject private var state: AppState
+    @Environment(\.appLanguage) private var language
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @State private var tab: PanelTab
     /// +1 when moving right in the tab row, -1 left — drives the push direction.
@@ -37,7 +46,7 @@ struct RootView: View {
                             tab = new
                         }
                     ),
-                    options: PanelTab.allCases.map { ($0, $0.rawValue) }
+                    options: PanelTab.allCases.map { ($0, $0.label(in: language)) }
                 )
                 Spacer()
             }
@@ -53,6 +62,7 @@ struct RootView: View {
                 }
             }
             .frame(maxWidth: .infinity, maxHeight: .infinity)
+            .background(Surface.canvas)
             .transition(reduceMotion ? .opacity : .asymmetric(
                 insertion: .offset(x: CGFloat(direction) * 24).combined(with: .opacity),
                 removal: .offset(x: CGFloat(-direction) * 24).combined(with: .opacity)
@@ -70,14 +80,8 @@ struct RootView: View {
                 .padding(.vertical, 4)
         }
         .frame(width: 400, height: 640)
-        .background {
-            ZStack {
-                VisualEffectBackground(material: .hudWindow)
-                AmbientGlow(agent: state.dominantActiveAgent)
-                WindowGlassConfigurator()
-            }
-            .ignoresSafeArea()
-        }
+        .foregroundStyle(Theme.textPrimary)
+        .background(Surface.main)
     }
 
     private func switchTab(_ new: PanelTab) {
@@ -93,15 +97,17 @@ struct RootView: View {
                 MetricNumber(value: state.todayTokens, size: 22)
                 if state.totalBurnRate > 0 {
                     Text("\(Int(state.totalBurnRate).tokenAbbreviated)/min")
-                        .font(.system(size: 10, weight: .medium, design: .rounded))
+                        .font(.system(size: 10, weight: .medium, design: .default))
                         .monospacedDigit()
-                        .foregroundStyle(state.dominantActiveAgent?.lineColor ?? .secondary)
+                        .foregroundStyle(state.dominantActiveAgent?.lineColor ?? Theme.textSecondary)
                 }
             }
             // The headline is today's tokens — stated in the accessibility
             // label, since the visual "今日" tag was cut as noise.
             .accessibilityElement(children: .ignore)
-            .accessibilityLabel("今日 \(state.todayTokens.tokenAbbreviated) tokens")
+            .accessibilityLabel(
+                language.format("a11y.today_tokens", state.todayTokens.tokenAbbreviated)
+            )
         }
     }
 
@@ -109,22 +115,37 @@ struct RootView: View {
         HStack {
             if state.scanning {
                 ProgressView().controlSize(.small)
-                Text("正在扫描会话…")
+                Text(language.text("footer.scanning"))
                     .font(.system(size: 10))
-                    .foregroundStyle(.secondary)
+                    .foregroundStyle(Theme.textSecondary)
             } else {
-                Text("\(state.taskCount) 个会话 · \(state.runningTaskCount) 个运行中")
+                Text(language.footerSummary(
+                    sessionCount: state.taskCount,
+                    runningCount: state.runningTaskCount
+                ))
                     .font(.system(size: 10))
                     .monospacedDigit()
-                    .foregroundStyle(.secondary)
+                    .foregroundStyle(Theme.textSecondary)
             }
             Spacer()
+
+            SettingsLink {
+                Image(systemName: "gearshape")
+                    .font(.system(size: 10, weight: .medium))
+                    .foregroundStyle(Theme.textSecondary)
+                    .frame(width: 25, height: 25)
+                    .contentShape(Rectangle())
+            }
+            .buttonStyle(.plain)
+            .help(language.text("app.settings"))
+            .accessibilityLabel(language.text("app.settings"))
+
             Button {
                 NSApp.terminate(nil)
             } label: {
-                Text("退出")
+                Text(language.text("app.quit"))
                     .font(.system(size: 10))
-                    .foregroundStyle(.secondary)
+                    .foregroundStyle(Theme.textSecondary)
                     .padding(.horizontal, 8)
                     .padding(.vertical, 7)
                     .contentShape(Rectangle())

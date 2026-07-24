@@ -1,0 +1,13 @@
+# Semantic Observatory
+
+Semantic Observatory treats interface surfaces as a calibrated instrument. Light and dark are not decorative moods or simple inversions; they are two precise material systems built from the same hierarchy. Space is allowed to remain quiet, while a small number of exact panels, hairlines, and live traces reveal how information moves. Every interval and alignment must feel meticulously crafted, as though it survived countless rounds of optical correction by someone at the top of their field.
+
+Form follows the act of observation. Windows become measured planes, dividers become coordinates, and token paths become thin signals that enter, cross, and leave the frame. Repetition describes a system rather than filling space. Large, silent fields are balanced by dense, genuine product detail, creating a rhythm from macro clarity to micro evidence. The composition should look painstakingly assembled rather than generated from a marketing template.
+
+Color is semantic and restrained. Warm white, cool canvas gray, near-black, and stepped charcoal carry nearly all of the visual weight. One clear blue identifies focus and motion; agent colors appear only as small data identities, never as atmospheric decoration. No ornamental gradient, glass haze, or theatrical glow is needed. Master-level chromatic calibration should make every surface boundary legible while preserving the calm of the whole.
+
+Typography speaks directly and then gets out of the way. A disciplined grotesque carries one short promise, while compact monospaced annotations record state, time, and provenance. Text is never used to compensate for a weak visual explanation. Line breaks, weights, and tracking must be refined with expert care so that the work remains authoritative at full size and unmistakable as a thumbnail.
+
+The subtle reference is the logic of a local observatory: several independent traces converge on one instrument without passing through it. The source remains outside the frame, the measurement remains on the Mac, and the product makes an invisible process visible without becoming part of that process. This idea should be felt through paths, apertures, paired surfaces, and restrained status marks—not announced with diagrams that over-explain.
+
+The finished system should feel like a release artifact from a world-class software studio: exact, calm, and deeply considered. Craft is expressed through consistency across motion, poster, thumbnail, gallery, and product UI—the same surfaces, the same blue, the same spacing logic, the same honesty. Every crop, baseline, edge, and transition must show painstaking attention and the confidence to leave unnecessary elements out.

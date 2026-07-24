@@ -2,6 +2,7 @@ import SwiftUI
 
 struct HistoryTab: View {
     @EnvironmentObject private var state: AppState
+    @Environment(\.appLanguage) private var language
     /// TS_SEARCH seeds the query so `--render` can exercise the non-empty field
     /// (clear button showing) — the state where its height bug lived unseen.
     @State private var search = ProcessInfo.processInfo.environment["TS_SEARCH"] ?? ""
@@ -107,9 +108,9 @@ struct HistoryTab: View {
                         .staggeredAppear(index: i, enabled: i < 8)
                     }
                     if list.count > 300 {
-                        Text("已显示最近 300 个会话（共 \(list.count) 个）")
+                        Text(language.format("history.limit", list.count))
                             .font(.system(size: 9))
-                            .foregroundStyle(.tertiary)
+                            .foregroundStyle(Theme.textTertiary)
                             .padding(.vertical, 6)
                     }
                     Color.clear.frame(height: 0).id("demo.bot")
@@ -131,8 +132,8 @@ struct HistoryTab: View {
         HStack(spacing: 5) {
             Image(systemName: "magnifyingglass")
                 .font(.system(size: 10))
-                .foregroundStyle(.tertiary)
-            TextField("搜索项目或内容…", text: $search)
+                .foregroundStyle(Theme.textTertiary)
+            TextField(language.text("history.search.placeholder"), text: $search)
                 .textFieldStyle(.plain)
                 .font(.system(size: 11))
                 .focused($searchFocused)
@@ -142,12 +143,12 @@ struct HistoryTab: View {
                 } label: {
                     Image(systemName: "xmark.circle.fill")
                         .font(.system(size: 10))
-                        .foregroundStyle(.tertiary)
+                        .foregroundStyle(Theme.textTertiary)
                         .frame(width: 22, height: 22)
                         .contentShape(Rectangle())
                 }
                 .buttonStyle(.plain)
-                .accessibilityLabel("清除搜索")
+                .accessibilityLabel(language.text("history.search.clear"))
             }
         }
         .padding(.horizontal, 9)
@@ -155,7 +156,7 @@ struct HistoryTab: View {
         // height driven by the tallest child made the field — and the whole
         // list below it — jump the moment the user typed a character.
         .frame(height: Metrics.control)
-        .background(Surface.inset, in: RoundedRectangle(cornerRadius: 8, style: .continuous))
+        .background(Surface.control, in: RoundedRectangle(cornerRadius: 8, style: .continuous))
         .overlay {
             RoundedRectangle(cornerRadius: 8, style: .continuous)
                 .strokeBorder(
@@ -168,7 +169,7 @@ struct HistoryTab: View {
 
     private var filterChips: some View {
         HStack(spacing: 4) {
-            FilterChip(label: "全部", tint: nil, selected: agentFilter == nil) {
+            FilterChip(label: language.text("history.filter.all"), tint: nil, selected: agentFilter == nil) {
                 withAnimation(Motion.pop) { agentFilter = nil }
             }
             ForEach(AgentKind.allCases) { a in
@@ -183,8 +184,12 @@ struct HistoryTab: View {
     private var emptyResult: some View {
         EmptyState(
             icon: "magnifyingglass",
-            title: search.isEmpty ? "没有会话" : "没有匹配「\(search)」的会话",
-            actionLabel: (search.isEmpty && agentFilter == nil) ? nil : "清除筛选",
+            title: search.isEmpty
+                ? language.text("history.empty")
+                : language.format("history.no_match", search),
+            actionLabel: (search.isEmpty && agentFilter == nil)
+                ? nil
+                : language.text("history.clear_filters"),
             action: {
                 withAnimation(Motion.pop) {
                     search = ""
@@ -195,7 +200,7 @@ struct HistoryTab: View {
     }
 }
 
-/// Capsule filter chip: neutral when idle, agent tint + line color when on.
+/// Filter chip: neutral selection chrome with an optional agent identity dot.
 struct FilterChip: View {
     let label: String
     let tint: AgentKind?
@@ -204,21 +209,31 @@ struct FilterChip: View {
 
     var body: some View {
         Button(action: action) {
-            Text(label)
-                .font(.system(size: 10, weight: selected ? .semibold : .regular))
+            HStack(spacing: 4) {
+                if let tint {
+                    Circle()
+                        .fill(tint.lineColor)
+                        .frame(width: 5, height: 5)
+                }
+                Text(label)
+                    .font(.system(size: 10, weight: selected ? .semibold : .regular))
+            }
                 .foregroundStyle(
-                    selected ? AnyShapeStyle(tint?.lineColor ?? .primary) : AnyShapeStyle(.secondary)
+                    selected
+                        ? AnyShapeStyle(Theme.textPrimary)
+                        : AnyShapeStyle(Theme.textSecondary)
                 )
                 .padding(.horizontal, 9)
                 .padding(.vertical, 4)
                 .background(
-                    selected ? (tint?.color.opacity(0.15) ?? Surface.raised) : .clear,
+                    selected ? Surface.control : .clear,
                     in: Capsule()
                 )
                 .overlay {
-                    if !selected {
-                        Capsule().strokeBorder(Surface.hairline, lineWidth: 0.5)
-                    }
+                    Capsule().strokeBorder(
+                        selected ? Surface.strokeTop : Surface.hairline,
+                        lineWidth: 0.5
+                    )
                 }
         }
         .buttonStyle(.plain)
@@ -226,6 +241,8 @@ struct FilterChip: View {
 }
 
 struct SessionRow: View {
+    @Environment(\.appLanguage) private var language
+
     let session: SessionSummary
     /// Token volume relative to the largest visible row, for the underlay bar.
     var fraction: Double = 0
@@ -242,14 +259,14 @@ struct SessionRow: View {
                 .frame(width: 3, height: 18)
             VStack(alignment: .leading, spacing: 2) {
                 HStack(spacing: 5) {
-                    Text(session.title)
+                    Text(session.displayTitle(in: language))
                         .font(.system(size: 11.5))
                         .lineLimit(1)
                     if subagentCount > 0 {
                         HStack(spacing: 2) {
                             Image(systemName: "person.2.fill").font(.system(size: 7))
                             Text("\(subagentCount)")
-                                .font(.system(size: 8, weight: .semibold, design: .rounded))
+                                .font(.system(size: 8, weight: .semibold, design: .default))
                                 .monospacedDigit()
                         }
                         .foregroundStyle(session.agent.lineColor)
@@ -257,32 +274,38 @@ struct SessionRow: View {
                         .padding(.vertical, 1.5)
                         .background(session.agent.color.opacity(0.14), in: Capsule())
                         .fixedSize()
-                        .help("含 \(subagentCount) 个子 agent")
+                        .help(
+                            language.format(
+                                "history.subagent_help",
+                                language.subagentCount(subagentCount)
+                            )
+                        )
                     }
                 }
                 HStack(spacing: 4) {
                     Text(session.projectName)
                         .font(.system(size: 9, weight: .medium))
-                        .foregroundStyle(.secondary)
+                        .foregroundStyle(Theme.textSecondary)
                         .lineLimit(1)
                     Text("·")
                         .font(.system(size: 9))
-                        .foregroundStyle(.quaternary)
-                    Text(Self.relativeDate(session.lastTimestamp ?? session.fileMtime))
+                        .foregroundStyle(Theme.textTertiary)
+                    Text(Self.relativeDate(session.lastTimestamp ?? session.fileMtime,
+                                           language: language))
                         .font(.system(size: 9))
                         .monospacedDigit()
-                        .foregroundStyle(.tertiary)
+                        .foregroundStyle(Theme.textTertiary)
                         .layoutPriority(1)
                 }
             }
             Spacer()
             Text(session.totalTokens.tokenAbbreviated)
-                .font(.system(size: 11, weight: .medium, design: .rounded))
+                .font(.system(size: 11, weight: .medium, design: .default))
                 .monospacedDigit()
-                .foregroundStyle(.secondary)
+                .foregroundStyle(Theme.textSecondary)
             Image(systemName: "chevron.right")
                 .font(.system(size: 8, weight: .semibold))
-                .foregroundStyle(.tertiary)
+                .foregroundStyle(Theme.textTertiary)
                 .opacity(hovering ? 1 : 0)
                 .offset(x: hovering ? 0 : -4)
                 .animation(.easeOut(duration: 0.12), value: hovering)
@@ -323,13 +346,23 @@ struct SessionRow: View {
         return f
     }()
 
-    /// Relative inside 24h ("5h 前"), day+time inside 7d, absolute beyond.
-    static func relativeDate(_ d: Date) -> String {
+    /// Relative inside 24h, day+time inside 7d, absolute beyond.
+    static func relativeDate(_ d: Date, language: AppLanguage) -> String {
         let interval = Date().timeIntervalSince(d)
-        if interval < 60 { return "刚刚" }
-        if interval < 3600 { return "\(Int(interval / 60))m 前" }
-        if interval < 86_400 { return "\(Int(interval / 3600))h 前" }
-        if interval < 7 * 86_400 { return "\(Int(interval / 86_400))d 前 \(timeFormatter.string(from: d))" }
+        if interval < 60 { return language.text("history.just_now") }
+        if interval < 3600 {
+            return language.format("history.minutes_ago", Int(interval / 60))
+        }
+        if interval < 86_400 {
+            return language.format("history.hours_ago", Int(interval / 3600))
+        }
+        if interval < 7 * 86_400 {
+            return language.format(
+                "history.days_ago",
+                Int(interval / 86_400),
+                timeFormatter.string(from: d)
+            )
+        }
         return absFormatter.string(from: d)
     }
 }

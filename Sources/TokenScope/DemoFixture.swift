@@ -13,6 +13,15 @@ import Foundation
 /// Model names are real (they are public rate-card identifiers, not user data);
 /// everything else — projects, titles, counts, timings — is made up.
 enum DemoFixture {
+    /// Anchor finished demo sessions to the start of the current local day.
+    ///
+    /// Using the wall-clock instant here made the number of sessions that fell
+    /// into “today” change throughout the morning. Active tasks still use the
+    /// real current instant so burn-rate freshness remains realistic, while
+    /// completed history always ends before today and produces stable totals.
+    static func historyReferenceDate(relativeTo now: Date = Date()) -> Date {
+        Calendar.current.startOfDay(for: now)
+    }
 
     private struct Proj {
         let name: String
@@ -90,7 +99,7 @@ enum DemoFixture {
     }
 
     /// ~34 finished sessions spread over the last 30 days, for history and stats.
-    static func sessions(now: Date = Date()) -> [SessionSummary] {
+    static func sessions(now: Date = historyReferenceDate()) -> [SessionSummary] {
         var rng = Rng(s: 0x5EED_5C09_E70C_A17E)
         var out: [SessionSummary] = []
         for day in 0..<30 {
