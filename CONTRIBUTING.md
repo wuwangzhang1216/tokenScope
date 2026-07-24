@@ -36,7 +36,7 @@ bugs and use `--demo` for public recordings.
 
 If you touched parsing, state which fixture or real-world schema case you
 tested against (Codex fork/resume carry-over and Claude sub-agent files are
-the two classic traps — see README "实现细节").
+the two classic traps — see the README's “Implementation notes” section).
 
 ## Ground rules
 

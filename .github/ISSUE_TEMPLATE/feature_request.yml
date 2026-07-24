@@ -1,0 +1,32 @@
+name: Feature request
+description: Propose a focused improvement to tokenScope.
+title: "[Feature] "
+labels:
+  - enhancement
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: Problem
+      description: What workflow is difficult today?
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: Proposed outcome
+      description: Describe the result, not only a specific implementation.
+    validations:
+      required: true
+  - type: textarea
+    id: source
+    attributes:
+      label: Agent or local data source
+      description: If this adds a source, include public schema documentation or a redacted synthetic example.
+  - type: textarea
+    id: privacy
+    attributes:
+      label: Local-first and privacy impact
+      description: Explain any new reads, writes, processes, permissions, or network behavior.
+    validations:
+      required: true

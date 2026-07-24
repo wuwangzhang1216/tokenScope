@@ -323,9 +323,10 @@ TS_APPEARANCE=dark  .build/release/TokenScope --demo stats
 
 你可以从以下入口开始：
 
-- [提交 Bug 或功能建议](https://github.com/wuwangzhang1216/tokenScope/issues/new)
+- [提交 Bug 或功能建议](https://github.com/wuwangzhang1216/tokenScope/issues/new/choose)
 - [浏览现有 Issues](https://github.com/wuwangzhang1216/tokenScope/issues)
 - [查看 Pull Requests](https://github.com/wuwangzhang1216/tokenScope/pulls)
+- [私下报告安全问题](SECURITY.md)
 
 提交 Bug 时，请包含 macOS 与 Swift / Xcode 版本、受影响的 Agent 及版本、最小复现步骤、预期与实际结果。优先提供合成样例；如果必须摘录真实 schema，请先移除提示词、项目名、用户名和绝对路径。较大的功能或架构改动，建议先开 Issue 对齐边界。
 

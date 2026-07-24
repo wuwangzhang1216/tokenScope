@@ -324,9 +324,10 @@ A high-quality pull request should:
 
 Good starting points:
 
-- [Report a bug or request a feature](https://github.com/wuwangzhang1216/tokenScope/issues/new)
+- [Report a bug or request a feature](https://github.com/wuwangzhang1216/tokenScope/issues/new/choose)
 - [Browse existing issues](https://github.com/wuwangzhang1216/tokenScope/issues)
 - [View pull requests](https://github.com/wuwangzhang1216/tokenScope/pulls)
+- [Report a security vulnerability privately](SECURITY.md)
 
 When reporting a bug, include your macOS and Swift / Xcode versions, the affected agent and its version, minimal reproduction steps, and the expected and actual behavior. Prefer synthetic examples. If you must excerpt a real schema, first remove prompts, project names, usernames, and absolute paths. For larger features or architectural changes, open an issue first so the boundaries can be aligned.
 

@@ -407,6 +407,7 @@ Completed launch prerequisites:
 - **Appearance controls:** the app follows macOS by default and supports persistent System, Light, and Dark choices in Settings.
 - **English repository entry point:** `README.md` provides the English product explanation, demo path, and contribution invitation; `README.zh-CN.md` provides Simplified Chinese.
 - **English capture pipeline:** deterministic synthetic app renders and the complete gallery were regenerated from the genuine English UI.
+- **Contribution intake:** structured issue forms, a pull-request checklist, `SECURITY.md`, and a macOS release-build CI workflow are included.
 
 These are the remaining gates before a launch date should be locked:
 
@@ -415,8 +416,7 @@ These are the remaining gates before a launch date should be locked:
 3. **Maker identity:** add the real personal Product Hunt account(s), X account, name, portrait, and contact email.
 4. **Primary URL:** decide whether Product Hunt points to GitHub or to a dedicated English landing page.
 5. **Repository readiness:** commit and push `README.md`, `README.zh-CN.md`, the film, poster, refreshed gallery, and launch kit; verify them in a logged-out browser.
-6. **Contribution intake:** issue and PR templates, `SECURITY.md`, and basic CI are recommended before inviting broad contribution.
-7. **Copy consistency:** public installation guidance must match the actual release artifact and signing state.
+6. **Copy consistency:** public installation guidance must match the actual release artifact and signing state.
 
 ## 13. Policy guardrails
 
